@@ -109,7 +109,8 @@ const Indicator: React.FC<Props> = ({ angle, offset, multiplier, handleComplete,
     setKeyPressed(false);
   }, [keyPressed, angle, offset, indicatorAngle, skillCheck, keyHandler, handleComplete]);
 
-  return <circle transform={`rotate(${indicatorAngle}, 250, 250)`} className={className} />;
+  // SolRP: the needle is a dot on the ring (center 70, 70, radius 52), rotated to the angle.
+  return <circle transform={`rotate(${indicatorAngle}, 70, 70)`} cx={122} cy={70} r={6} className={className} />;
 };
 
 export default Indicator;

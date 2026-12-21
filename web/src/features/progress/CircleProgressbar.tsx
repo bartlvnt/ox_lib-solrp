@@ -1,103 +1,62 @@
+// SolRP: ox_lib's progress circle as the "Folyamatkör" (design/mockups/interakciok.html):
+// a thin white ring with the percent inside and the label beside it, no panel.
+// `position` keeps ox_lib's meaning: "middle" (below the crosshair) or "bottom".
+// As in stock ox_lib, the ring's animation end closes it and the fade-out end tells Lua
+// "progressComplete". The "X Megszakítás" hint is not shown: Lua does not send canCancel.
 import React from "react";
-import { createStyles, keyframes, RingProgress, Stack, Text, useMantineTheme } from "@mantine/core";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { fetchNui } from "../../utils/fetchNui";
 import ScaleFade from "../../transitions/ScaleFade";
 import type { CircleProgressbarProps } from "../../typings";
-
-// 33.5 is the r of the circle
-const progressCircle = keyframes({
-  "0%": { strokeDasharray: `0, ${33.5 * 2 * Math.PI}` },
-  "100%": { strokeDasharray: `${33.5 * 2 * Math.PI}, 0` },
-});
-
-const useStyles = createStyles((theme, params: { position: "middle" | "bottom"; duration: number }) => ({
-  container: {
-    width: "100%",
-    height: params.position === "middle" ? "100%" : "20%",
-    bottom: 0,
-    position: "absolute",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  progress: {
-    "> svg > circle:nth-child(1)": {
-      stroke: theme.colors.dark[5],
-    },
-    // Scuffed way of grabbing the first section and animating it
-    "> svg > circle:nth-child(2)": {
-      transition: "none",
-      animation: `${progressCircle} linear forwards`,
-      animationDuration: `${params.duration}ms`,
-    },
-  },
-  value: {
-    textAlign: "center",
-    fontFamily: "Roboto Mono",
-    textShadow: theme.shadows.sm,
-    color: theme.colors.gray[3],
-  },
-  label: {
-    textAlign: "center",
-    textShadow: theme.shadows.sm,
-    color: theme.colors.gray[3],
-    height: 25,
-  },
-  wrapper: {
-    marginTop: params.position === "middle" ? 25 : undefined,
-  },
-}));
+import { useProgressPercent } from "../../solrp/useProgressPercent";
+import s from "./progress.module.css";
 
 const CircleProgressbar: React.FC = () => {
   const [visible, setVisible] = React.useState(false);
-  const [progressDuration, setProgressDuration] = React.useState(0);
+  const [duration, setDuration] = React.useState(0);
   const [position, setPosition] = React.useState<"middle" | "bottom">("middle");
-  const [value, setValue] = React.useState(0);
   const [label, setLabel] = React.useState("");
-  const theme = useMantineTheme();
-  const { classes } = useStyles({ position, duration: progressDuration });
+  const [runId, setRunId] = React.useState(0);
+  const percent = useProgressPercent(duration, visible, runId);
 
-  useNuiEvent("progressCancel", () => {
-    setValue(99);
-    setVisible(false);
-  });
+  useNuiEvent("progressCancel", () => setVisible(false));
 
   useNuiEvent<CircleProgressbarProps>("circleProgress", (data) => {
     if (visible) return;
     setVisible(true);
-    setValue(0);
     setLabel(data.label || "");
-    setProgressDuration(data.duration);
+    setDuration(data.duration);
     setPosition(data.position || "middle");
-    const onePercent = data.duration * 0.01;
-    const updateProgress = setInterval(() => {
-      setValue((previousValue) => {
-        const newValue = previousValue + 1;
-        newValue >= 100 && clearInterval(updateProgress);
-        return newValue;
-      });
-    }, onePercent);
+    setRunId((id) => id + 1);
   });
 
   return (
-    <>
-      <Stack spacing={0} className={classes.container}>
-        <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-          <Stack spacing={0} align="center" className={classes.wrapper}>
-            <RingProgress
-              size={90}
-              thickness={7}
-              sections={[{ value: 0, color: theme.primaryColor }]}
-              onAnimationEnd={() => setVisible(false)}
-              className={classes.progress}
-              label={<Text className={classes.value}>{value}%</Text>}
-            />
-            {label && <Text className={classes.label}>{label}</Text>}
-          </Stack>
-        </ScaleFade>
-      </Stack>
-    </>
+    <div className={`${s.circleWrap} ${position === "bottom" ? s.bottom : s.middle}`}>
+      <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
+        <div className={s.head} style={{ alignItems: "center", gap: "calc(16 * var(--mpx))" }}>
+          {label && <span className={`${s.title} ${s.circleTitle}`}>{label}</span>}
+          <div className={s.ring}>
+            <svg viewBox="0 0 76 76">
+              <circle className={s.ringTrack} cx="38" cy="38" r="30" />
+              <circle
+                key={runId}
+                className={s.ringFill}
+                cx="38"
+                cy="38"
+                r="30"
+                strokeDasharray="188.5"
+                style={{ animationDuration: `${duration}ms` }}
+                onAnimationEnd={() => setVisible(false)}
+              />
+            </svg>
+            <span className={`${s.pct} ${s.ringPct}`}>
+              {percent}
+              <small>%</small>
+            </span>
+          </div>
+        </div>
+      </ScaleFade>
+    </div>
   );
 };
 

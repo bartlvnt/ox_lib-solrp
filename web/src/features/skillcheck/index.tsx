@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import Indicator from "./indicator";
 import { fetchNui } from "../../utils/fetchNui";
-import { Box, createStyles } from "@mantine/core";
+import s from "./skillcheck.module.css";
 import type { GameDifficulty, SkillCheckProps } from "../../typings";
 
 export const circleCircumference = 2 * 50 * Math.PI;
@@ -15,84 +15,10 @@ const difficultyOffsets = {
   hard: 25,
 };
 
-const useStyles = createStyles((theme, params: { difficultyOffset: number }) => ({
-  svg: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    r: 50,
-    width: 500,
-    height: 500,
-  },
-  track: {
-    fill: "transparent",
-    stroke: theme.colors.dark[5],
-    strokeWidth: 8,
-    r: 50,
-    cx: 250,
-    cy: 250,
-    strokeDasharray: circleCircumference,
-    "@media (min-height: 1440px)": {
-      strokeWidth: 10,
-      r: 65,
-      strokeDasharray: 2 * 65 * Math.PI,
-    },
-  },
-  skillArea: {
-    fill: "transparent",
-    stroke: theme.fn.primaryColor(),
-    strokeWidth: 8,
-    r: 50,
-    cx: 250,
-    cy: 250,
-    strokeDasharray: circleCircumference,
-    strokeDashoffset: circleCircumference - (Math.PI * 50 * params.difficultyOffset) / 180,
-    "@media (min-height: 1440px)": {
-      strokeWidth: 10,
-      r: 65,
-      strokeDasharray: 2 * 65 * Math.PI,
-      strokeDashoffset: 2 * 65 * Math.PI - (Math.PI * 65 * params.difficultyOffset) / 180,
-    },
-  },
-  indicator: {
-    stroke: "red",
-    strokeWidth: 16,
-    fill: "transparent",
-    r: 50,
-    cx: 250,
-    cy: 250,
-    strokeDasharray: circleCircumference,
-    strokeDashoffset: circleCircumference - 3,
-    "@media (min-height: 1440px)": {
-      strokeWidth: 18,
-      r: 65,
-      strokeDasharray: 2 * 65 * Math.PI,
-      strokeDashoffset: 2 * 65 * Math.PI - 5,
-    },
-  },
-  button: {
-    position: "absolute",
-    left: "50%",
-    top: "50%",
-    transform: "translate(-50%, -50%)",
-    backgroundColor: theme.colors.dark[5],
-    width: 25,
-    height: 25,
-    textAlign: "center",
-    borderRadius: 5,
-    fontSize: 16,
-    fontWeight: 500,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    "@media (min-height: 1440px)": {
-      width: 30,
-      height: 30,
-      fontSize: 22,
-    },
-  },
-}));
+// SolRP: the ring is drawn in a 140 x 140 box (skillcheck.module.css); angles are ox_lib's
+// (degrees, 0 = 3 o'clock, the zone runs from `angle` to `angle + difficultyOffset`).
+const R = 52;
+const CIRCUMFERENCE = 2 * Math.PI * R;
 
 const SkillCheck: React.FC = () => {
   const [visible, setVisible] = useState(false);
@@ -104,7 +30,8 @@ const SkillCheck: React.FC = () => {
     difficulty: "easy",
     key: "e",
   });
-  const { classes } = useStyles({ difficultyOffset: skillCheck.difficultyOffset });
+  const zoneLength = (Math.PI * R * skillCheck.difficultyOffset) / 180;
+  const rounds = Array.isArray(dataRef.current?.difficulty) ? dataRef.current!.difficulty.length : 1;
 
   useNuiEvent("startSkillCheck", (data: { difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] }) => {
     dataRef.current = data;
@@ -158,31 +85,49 @@ const SkillCheck: React.FC = () => {
   return (
     <>
       {visible && (
-        <>
-          <svg className={classes.svg}>
-            {/*Circle track*/}
-            <circle className={classes.track} />
-            {/*SkillCheck area*/}
-            <circle transform={`rotate(${skillCheck.angle}, 250, 250)`} className={classes.skillArea} />
-            <Indicator
-              angle={skillCheck.angle}
-              offset={skillCheck.difficultyOffset}
-              multiplier={
-                skillCheck.difficulty === "easy"
-                  ? 1
-                  : skillCheck.difficulty === "medium"
-                    ? 1.5
-                    : skillCheck.difficulty === "hard"
-                      ? 1.75
-                      : skillCheck.difficulty.speedMultiplier
-              }
-              handleComplete={handleComplete}
-              className={classes.indicator}
-              skillCheck={skillCheck}
-            />
-          </svg>
-          <Box className={classes.button}>{skillCheck.key.toUpperCase()}</Box>
-        </>
+        <div className={s.wrap}>
+          <div className={s.ring}>
+            <svg viewBox="0 0 140 140">
+              <circle className={s.track} cx={70} cy={70} r={R} />
+              {[s.halo, s.zone].map((cls) => (
+                <circle
+                  key={cls}
+                  className={cls}
+                  cx={70}
+                  cy={70}
+                  r={R}
+                  strokeDasharray={`${zoneLength} ${CIRCUMFERENCE}`}
+                  transform={`rotate(${skillCheck.angle}, 70, 70)`}
+                />
+              ))}
+              <Indicator
+                angle={skillCheck.angle}
+                offset={skillCheck.difficultyOffset}
+                multiplier={
+                  skillCheck.difficulty === "easy"
+                    ? 1
+                    : skillCheck.difficulty === "medium"
+                      ? 1.5
+                      : skillCheck.difficulty === "hard"
+                        ? 1.75
+                        : skillCheck.difficulty.speedMultiplier
+                }
+                handleComplete={handleComplete}
+                className={s.needle}
+                skillCheck={skillCheck}
+              />
+            </svg>
+            <span className={`key ${s.key}`}>{skillCheck.key.toUpperCase()}</span>
+          </div>
+          {rounds > 1 && (
+            <div className={s.dots}>
+              {Array.from({ length: rounds }, (_, i) => (
+                <i key={i} className={`${s.dot} ${i < dataIndexRef.current ? s.done : ""}`} />
+              ))}
+            </div>
+          )}
+          <div className={s.hint}>Nyomd meg, amikor a jel a fehér sávba ér</div>
+        </div>
       )}
     </>
   );

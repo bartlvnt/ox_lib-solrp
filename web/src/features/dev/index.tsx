@@ -4,7 +4,7 @@ import { debugContext, debugContextSub } from "./debug/context";
 import { debugInput, debugInputAll } from "./debug/input";
 import { debugMenu, debugMenuScrolled } from "./debug/menu";
 import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
-import { debugCircleProgressbar, debugProgressbar } from "./debug/progress";
+import { debugCircleProgressbar, debugCircleProgressbarBottom, debugProgressbar } from "./debug/progress";
 import { debugTextUI } from "./debug/textui";
 import { debugSkillCheck } from "./debug/skillcheck";
 import { useEffect, useState } from "react";
@@ -23,6 +23,10 @@ const demos: Record<string, () => void> = {
   "alert-danger": debugAlertDanger,
   input: debugInput,
   "input-all": debugInputAll,
+  progress: debugProgressbar,
+  circle: debugCircleProgressbar,
+  "circle-bottom": debugCircleProgressbarBottom,
+  skillcheck: debugSkillCheck,
 };
 
 // StrictMode runs effects twice in development: the demo must fire only once per page load.
@@ -92,10 +96,13 @@ const Dev: React.FC = () => {
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugProgressbar()}>
-            Activate progress bar
+            Folyamatcsík
           </Button>
           <Button fullWidth onClick={() => debugCircleProgressbar()}>
-            Activate progress circle
+            Folyamatkör
+          </Button>
+          <Button fullWidth onClick={() => debugCircleProgressbarBottom()}>
+            Folyamatkör: alul
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugTextUI()}>
@@ -103,7 +110,7 @@ const Dev: React.FC = () => {
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugSkillCheck()}>
-            Run skill check
+            Ügyességi próba
           </Button>
         </Stack>
       </Drawer>

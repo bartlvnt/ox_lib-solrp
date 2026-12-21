@@ -1,56 +1,21 @@
+// SolRP: ox_lib's progress bar as the HUD line (design/mockups/menuk.html): the label and the
+// percent above a thin white line, no panel. As in stock ox_lib, the line's animation end
+// closes it and the fade-out end tells Lua "progressComplete".
+// The "X Megszakítás" hint of the mockup is not shown: Lua does not send canCancel to the UI.
 import React from "react";
-import { Box, createStyles, Text } from "@mantine/core";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { fetchNui } from "../../utils/fetchNui";
 import ScaleFade from "../../transitions/ScaleFade";
 import type { ProgressbarProps } from "../../typings";
-
-const useStyles = createStyles((theme) => ({
-  container: {
-    width: 350,
-    height: 45,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.dark[5],
-    overflow: "hidden",
-  },
-  wrapper: {
-    width: "100%",
-    height: "20%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    bottom: 0,
-    position: "absolute",
-  },
-  bar: {
-    height: "100%",
-    backgroundColor: theme.colors[theme.primaryColor][theme.fn.primaryShade()],
-  },
-  labelWrapper: {
-    position: "absolute",
-    display: "flex",
-    width: 350,
-    height: 45,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  label: {
-    maxWidth: 350,
-    padding: 8,
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    fontSize: 20,
-    color: theme.colors.gray[3],
-    textShadow: theme.shadows.sm,
-  },
-}));
+import { useProgressPercent } from "../../solrp/useProgressPercent";
+import s from "./progress.module.css";
 
 const Progressbar: React.FC = () => {
-  const { classes } = useStyles();
   const [visible, setVisible] = React.useState(false);
   const [label, setLabel] = React.useState("");
   const [duration, setDuration] = React.useState(0);
+  const [runId, setRunId] = React.useState(0);
+  const percent = useProgressPercent(duration, visible, runId);
 
   useNuiEvent("progressCancel", () => setVisible(false));
 
@@ -58,29 +23,29 @@ const Progressbar: React.FC = () => {
     setVisible(true);
     setLabel(data.label);
     setDuration(data.duration);
+    setRunId((id) => id + 1);
   });
 
   return (
-    <>
-      <Box className={classes.wrapper}>
-        <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-          <Box className={classes.container}>
-            <Box
-              className={classes.bar}
-              onAnimationEnd={() => setVisible(false)}
-              sx={{
-                animation: "progress-bar linear",
-                animationDuration: `${duration}ms`,
-              }}
-            >
-              <Box className={classes.labelWrapper}>
-                <Text className={classes.label}>{label}</Text>
-              </Box>
-            </Box>
-          </Box>
-        </ScaleFade>
-      </Box>
-    </>
+    <div className={s.barWrap}>
+      <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
+        <div className={s.head}>
+          <span className={s.title}>{label}</span>
+          <span className={s.pct}>
+            {percent}
+            <small>%</small>
+          </span>
+        </div>
+        <div className={s.line}>
+          <div
+            key={runId}
+            className={s.fill}
+            style={{ animationDuration: `${duration}ms` }}
+            onAnimationEnd={() => setVisible(false)}
+          />
+        </div>
+      </ScaleFade>
+    </div>
   );
 };
 

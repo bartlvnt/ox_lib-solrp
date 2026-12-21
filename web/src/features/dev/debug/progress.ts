@@ -1,26 +1,17 @@
 import { debugData } from "../../../utils/debugData";
-import { ProgressbarProps } from "../../../typings";
+import { CircleProgressbarProps, ProgressbarProps } from "../../../typings";
 
+// SolRP samples: menuk.html "Motor javítása", interakciok.html "Kerék szerelése".
 export const debugProgressbar = () => {
-  debugData<ProgressbarProps>([
-    {
-      action: "progress",
-      data: {
-        label: "Using Lockpick",
-        duration: 8000,
-      },
-    },
-  ]);
+  debugData<ProgressbarProps>([{ action: "progress", data: { label: "Motor javítása", duration: 8000 } }]);
 };
 
 export const debugCircleProgressbar = () => {
-  debugData([
-    {
-      action: "circleProgress",
-      data: {
-        duration: 8000,
-        label: "Using Armour",
-      },
-    },
+  debugData<CircleProgressbarProps>([{ action: "circleProgress", data: { duration: 8000, label: "Kerék szerelése" } }]);
+};
+
+export const debugCircleProgressbarBottom = () => {
+  debugData<CircleProgressbarProps>([
+    { action: "circleProgress", data: { duration: 8000, label: "Zár feltörése", position: "bottom" } },
   ]);
 };

@@ -235,16 +235,20 @@
 /* A soft dark fog behind it (part of the element, fading out at its edges), uppercase rows; the
  * selected row white with a short glowing orange-pink line before it, the others dimmer. */
 :global([data-theme="lebego"]) .card {
-  padding: calc(34 * var(--lpx)) calc(44 * var(--lpx));
-  margin: calc(-34 * var(--lpx)) calc(-44 * var(--lpx));
-  background: var(--leb-fog-spot);
-  border-radius: 0;
+  isolation: isolate;
+  background: var(--leb-sheet);
+  border-radius: var(--radius-m);
   box-shadow: none;
   text-shadow: var(--leb-shadow);
 }
-:global([data-theme="lebego"][data-backdrop]) .card {
-  background: var(--leb-sheet);
-  border-radius: var(--radius-m);
+/* The fog reaches well past the text (no negative margins: they moved the whole page). */
+:global([data-theme="lebego"]) .card::before {
+  content: "";
+  position: absolute;
+  inset: calc(-150 * var(--lpx)) calc(-260 * var(--lpx));
+  z-index: -1;
+  background: var(--leb-fog-center);
+  pointer-events: none;
 }
 :global([data-theme="lebego"]) .title {
   font-size: calc(30 * var(--lpx));

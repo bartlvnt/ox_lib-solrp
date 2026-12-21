@@ -14,6 +14,10 @@
   fill: var(--color-card);
   stroke: var(--color-card-line);
   stroke-width: 1;
+  /* Round corners and a 1px line at any size: sharp (miter) corners stuck out past the
+   * segments once the wheel was scaled up (Shadow test 1, point 20). */
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
   cursor: pointer;
 }
 /* The gradient sits in an HTML layer clipped to the selected segment (SVG fills cannot use the
@@ -21,7 +25,7 @@
 .glow { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 calc(8 * var(--mpx)) calc(22 * var(--mpx)) rgba(255, 61, 139, 0.45)); }
 .fill { position: absolute; background: var(--gradient-accent); }
 
-.hub { fill: var(--color-card); stroke: var(--color-card-line); cursor: pointer; }
+.hub { fill: var(--color-card); stroke: var(--color-card-line); vector-effect: non-scaling-stroke; cursor: pointer; }
 
 .label {
   position: absolute;
@@ -100,8 +104,8 @@
 :global([data-theme="lebego"]) .box::before {
   content: "";
   position: absolute;
-  inset: calc(-60 * var(--lpx));
-  background: var(--leb-fog-spot);
+  inset: calc(-140 * var(--lpx));
+  background: var(--leb-fog-center);
   border-radius: 50%;
 }
 :global([data-theme="lebego"]) .segment,

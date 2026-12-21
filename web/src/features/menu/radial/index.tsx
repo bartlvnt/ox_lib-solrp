@@ -8,6 +8,7 @@ import type { RadialMenuItem } from "../../../typings";
 import { useLocales } from "../../../providers/LocaleProvider";
 import { ItemIcon } from "../../../solrp/ItemIcon";
 import { Icon } from "../../../solrp/Icon";
+import { radialLabel } from "../../../solrp/radialLabels";
 import s from "./radial.module.css";
 
 const PAGE_ITEMS = 6;
@@ -183,13 +184,13 @@ const RadialMenu: React.FC = () => {
                 style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
               >
                 <ItemIcon icon={item.icon} className={s.icon} />
-                <span>{item.label}</span>
+                <span>{radialLabel(item.label)}</span>
               </div>
             );
           })}
           <div className={s.hubText}>
             {selected ? (
-              <span className={s.hubTitle}>{selected.label}</span>
+              <span className={s.hubTitle}>{radialLabel(selected.label)}</span>
             ) : (
               <>
                 <Icon name={canGoBack ? "chevron-left" : "close"} className={s.hubIcon} />

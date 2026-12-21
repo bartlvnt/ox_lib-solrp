@@ -88,3 +88,9 @@ git rebase --onto vX.Y.Z v3.43.2 solrp   # vX.Y.Z: az új hivatalos kiadás
 - Ütközés csak akkor lehet, ha az új kiadás ugyanazt a felületfájlt módosította, mint mi. Ilyenkor a gyári változást kézzel átvesszük a mi változatunkba.
 - Utána ellenőrizd, hogy a NUI-üzenetek alakja (`resource/interface/client/*.lua` → `src/typings/`) nem változott-e.
 - Írd át ebben a README-ben az alapverziót, a szerver `CLAUDE.md`-jében az ox_lib verzióját, és telepítsd az új hivatalos zipet a fenti lépésekkel.
+
+## Shadow-teszt 1., 20. pont: kerek menü
+
+- **Angol menüpontok** (Vehicle, General, Citizen): a gyári qbx_radialmenu elemeit a felület magyarra fordítja a pontos angol szövegük alapján (`src/solrp/radialLabels.ts`). Csak a kijelzésre hat, a kattintás ugyanazt az indexet küldi. Amit a lista nem ismer, angolul marad. Ezt a Shadow-n kell kiegészíteni, és később saját menüpontok jönnek.
+- **Elcsúszó elválasztó vonalak:** a szegmensek kerete lekerekített sarkú, és a vastagsága nagyítástól független (`stroke-linejoin: round`, `vector-effect: non-scaling-stroke`). A hegyes sarkok nagyításkor kilógtak. A Macen 1080p-n és 1440p-n nem jött elő; ha a játékban megmarad, kérek róla egy képet.
+- Lebegőben a kerék mögé erősebb köd került (a középső köd, mint a nagy menüknél).

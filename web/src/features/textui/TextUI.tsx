@@ -1,78 +1,69 @@
+// SolRP: ox_lib's text UI as the "gombfelirat" (design/mockups/interakciok.html).
+// The common "[E] - Garázs megnyitása" text becomes a key cap and a label. Each further line
+// ("\n") is a quieter secondary action, e.g. "[G] Autó tárolása". Text without a [key] shows
+// the icon (if any) and the label. `iconColor`, `style` and `alignIcon` are ignored; the default
+// position is left-center, as on the mockup (stock ox_lib: right-center).
 import React from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
-import { Box, createStyles, Group } from "@mantine/core";
-import ReactMarkdown from "react-markdown";
 import ScaleFade from "../../transitions/ScaleFade";
-import remarkGfm from "remark-gfm";
 import type { TextUiPosition, TextUiProps } from "../../typings";
-import MarkdownComponents from "../../config/MarkdownComponents";
-import LibIcon from "../../components/LibIcon";
+import { ItemIcon } from "../../solrp/ItemIcon";
+import s from "./textui.module.css";
 
-const useStyles = createStyles((theme, params: { position?: TextUiPosition }) => ({
-  wrapper: {
-    height: "100%",
-    width: "100%",
-    position: "absolute",
-    display: "flex",
-    alignItems:
-      params.position === "top-center" ? "baseline" : params.position === "bottom-center" ? "flex-end" : "center",
-    justifyContent:
-      params.position === "right-center" ? "flex-end" : params.position === "left-center" ? "flex-start" : "center",
-  },
-  container: {
-    fontSize: 16,
-    padding: 12,
-    margin: 8,
-    backgroundColor: theme.colors.dark[6],
-    color: theme.colors.dark[0],
-    fontFamily: "Roboto",
-    borderRadius: theme.radius.sm,
-    boxShadow: theme.shadows.sm,
-  },
-}));
+const POSITION: Record<TextUiPosition, string> = {
+  "left-center": s.left,
+  "right-center": s.right,
+  "top-center": s.top,
+  "bottom-center": s.bottom,
+};
+
+interface Line {
+  key?: string;
+  label: string;
+}
+
+// "[E] - Open", "[E] Open", "[F1]: Open" -> key and label. Markdown emphasis is dropped.
+function parseLines(text: string): Line[] {
+  return text
+    .split(/\n|<br\s*\/?>/i)
+    .map((line) => line.replace(/\*\*|__/g, "").trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = /^\[([^\]]{1,16})\]\s*[-–:]?\s*(.*)$/.exec(line);
+      return match ? { key: match[1].trim(), label: match[2] } : { label: line };
+    });
+}
 
 const TextUI: React.FC = () => {
-  const [data, setData] = React.useState<TextUiProps>({
-    text: "",
-    position: "right-center",
-  });
+  const [data, setData] = React.useState<TextUiProps>({ text: "" });
   const [visible, setVisible] = React.useState(false);
-  const { classes } = useStyles({ position: data.position });
 
   useNuiEvent<TextUiProps>("textUi", (data) => {
-    if (!data.position) data.position = "right-center"; // Default right position
     setData(data);
     setVisible(true);
   });
 
   useNuiEvent("textUiHide", () => setVisible(false));
 
+  const lines = parseLines(data.text);
+
   return (
-    <>
-      <Box className={classes.wrapper}>
-        <ScaleFade visible={visible}>
-          <Box style={data.style} className={classes.container}>
-            <Group spacing={12}>
-              {data.icon && (
-                <LibIcon
-                  icon={data.icon}
-                  fixedWidth
-                  size="lg"
-                  animation={data.iconAnimation}
-                  style={{
-                    color: data.iconColor,
-                    alignSelf: !data.alignIcon || data.alignIcon === "center" ? "center" : "start",
-                  }}
-                />
+    <div className={`${s.wrap} ${POSITION[data.position ?? "left-center"] ?? s.left}`}>
+      <ScaleFade visible={visible}>
+        <div className={s.wrap} style={{ position: "static", alignItems: "inherit" }}>
+          {lines.map((line, i) => (
+            <div key={i} className={`${s.row} ${i > 0 ? s.secondary : ""}`}>
+              {line.key ? (
+                <span className="key">{line.key}</span>
+              ) : (
+                i === 0 && data.icon && <ItemIcon icon={data.icon} animation={data.iconAnimation} className={s.icon} />
               )}
-              <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]}>
-                {data.text}
-              </ReactMarkdown>
-            </Group>
-          </Box>
-        </ScaleFade>
-      </Box>
-    </>
+              <span className={s.label}>{line.label}</span>
+            </div>
+          ))}
+        </div>
+      </ScaleFade>
+    </div>
   );
 };
 

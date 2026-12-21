@@ -5,10 +5,10 @@ import { debugInput, debugInputAll } from "./debug/input";
 import { debugMenu, debugMenuScrolled } from "./debug/menu";
 import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
 import { debugCircleProgressbar, debugCircleProgressbarBottom, debugProgressbar } from "./debug/progress";
-import { debugTextUI } from "./debug/textui";
+import { debugTextUI, debugTextUIRight } from "./debug/textui";
 import { debugSkillCheck } from "./debug/skillcheck";
 import { useEffect, useState } from "react";
-import { debugRadial } from "./debug/radial";
+import { debugRadial, debugRadialSub } from "./debug/radial";
 import LibIcon from "../../components/LibIcon";
 
 // SolRP: ?demo=<name> in the browser preview fires that element's sample data on load.
@@ -27,6 +27,10 @@ const demos: Record<string, () => void> = {
   circle: debugCircleProgressbar,
   "circle-bottom": debugCircleProgressbarBottom,
   skillcheck: debugSkillCheck,
+  textui: debugTextUI,
+  "textui-right": debugTextUIRight,
+  radial: debugRadial,
+  "radial-sub": debugRadialSub,
 };
 
 // StrictMode runs effects twice in development: the demo must fire only once per page load.
@@ -44,7 +48,7 @@ const Dev: React.FC = () => {
 
   return (
     <>
-      <Tooltip label="Developer drawer" position="bottom">
+      <Tooltip label="Próbapanel" position="bottom">
         <ActionIcon
           onClick={() => setOpened(true)}
           radius="xl"
@@ -59,7 +63,7 @@ const Dev: React.FC = () => {
         </ActionIcon>
       </Tooltip>
 
-      <Drawer position="left" onClose={() => setOpened(false)} opened={opened} title="Developer drawer" padding="xl">
+      <Drawer position="left" onClose={() => setOpened(false)} opened={opened} title="Próbapanel" padding="xl">
         <Stack>
           <Divider />
           <Button fullWidth onClick={() => debugInput()}>
@@ -85,7 +89,10 @@ const Dev: React.FC = () => {
             Listamenü
           </Button>
           <Button fullWidth onClick={() => debugRadial()}>
-            Open radial menu
+            Kerek menü
+          </Button>
+          <Button fullWidth onClick={() => debugRadialSub()}>
+            Kerek menü: almenü, több oldal
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugCustomNotification()}>
@@ -106,7 +113,10 @@ const Dev: React.FC = () => {
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugTextUI()}>
-            Show TextUI
+            Gombfelirat
+          </Button>
+          <Button fullWidth onClick={() => debugTextUIRight()}>
+            Gombfelirat: jobb oldalt, ikonnal
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugSkillCheck()}>

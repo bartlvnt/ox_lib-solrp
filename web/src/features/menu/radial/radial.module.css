@@ -1,0 +1,95 @@
+/* SolRP radial menu (design/mockups/interakciok.html "Kerek menü"): glass card segments
+ * around a hub; the segment under the mouse takes the accent gradient. Sizes in mockup px;
+ * the SVG draws in a 360 x 360 box. */
+.wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.box { position: relative; width: calc(360 * var(--mpx)); height: calc(360 * var(--mpx)); }
+.box > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.segment {
+  fill: var(--color-card);
+  stroke: var(--color-card-line);
+  stroke-width: 1;
+  cursor: pointer;
+}
+/* The gradient sits in an HTML layer clipped to the selected segment (SVG fills cannot use the
+ * --gradient-accent token); its parent carries the glow, which a clipped element would cut. */
+.glow { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 calc(8 * var(--mpx)) calc(22 * var(--mpx)) rgba(255, 61, 139, 0.45)); }
+.fill { position: absolute; background: var(--gradient-accent); }
+
+.hub { fill: var(--color-card); stroke: var(--color-card-line); cursor: pointer; }
+
+.label {
+  position: absolute;
+  width: calc(100 * var(--mpx));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--mpx));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(12 * var(--mpx));
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+}
+.label.on { color: var(--color-text); }
+.label span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.icon { width: calc(20 * var(--mpx)); height: calc(20 * var(--mpx)); font-size: calc(18 * var(--mpx)); object-fit: contain; }
+
+.hubText {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(116 * var(--mpx));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--mpx));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+}
+.hubTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(20 * var(--mpx));
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.hubIcon { width: calc(22 * var(--mpx)); height: calc(22 * var(--mpx)); color: var(--color-text); }
+.hubSub {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.hints {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(10 * var(--mpx));
+  margin-top: calc(14 * var(--mpx));
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-shadow: var(--shadow-text);
+}
+.hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
+.smallKey { height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }

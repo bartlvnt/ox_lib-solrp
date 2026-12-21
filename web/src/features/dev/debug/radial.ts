@@ -1,24 +1,42 @@
 import { debugData } from "../../../utils/debugData";
 import type { RadialMenuItem } from "../../../typings";
 
+// SolRP sample: interakciok.html "Kerek menü". "person-walking" is a Font Awesome name, to show
+// that stock icons still work next to the SolRP line icons.
 export const debugRadial = () => {
   debugData<{ items: RadialMenuItem[]; sub?: boolean }>([
     {
       action: "openRadialMenu",
       data: {
         items: [
-          { icon: "palette", label: "Paint" },
-          {
-            iconWidth: 35,
-            iconHeight: 35,
-            icon: "https://icon-library.com/images/white-icon-png/white-icon-png-18.jpg",
-            label: "External icon",
-          },
-          { icon: "warehouse", label: "Garage" },
-          { icon: "palette", label: "Quite Long Text" },
-          { icon: "palette", label: "Fahrzeuginteraktionen" },
-          { icon: "palette", label: "Fahrzeuginteraktionen" },
-          { icon: "palette", label: "Paint" },
+          { icon: "car", label: "Jármű", menu: "vehicle" },
+          { icon: "wrench", label: "Munka" },
+          { icon: "invoice", label: "Számla" },
+          { icon: "box", label: "Leltár" },
+          { icon: "person-walking", label: "Animációk" },
+          { icon: "lock", label: "Kulcsok" },
+        ],
+      },
+    },
+  ]);
+};
+
+// A submenu with more items than fit: the last slot becomes "Tovább...".
+export const debugRadialSub = () => {
+  debugData<{ items: RadialMenuItem[]; sub?: boolean }>([
+    {
+      action: "openRadialMenu",
+      data: {
+        sub: true,
+        items: [
+          { icon: "car", label: "Motor" },
+          { icon: "lock", label: "Ajtók zárása" },
+          { icon: "box", label: "Csomagtartó" },
+          { icon: "wrench", label: "Motorháztető" },
+          { icon: "car", label: "Ablakok" },
+          { icon: "car", label: "Ülés váltása" },
+          { icon: "car", label: "Vészvillogó" },
+          { icon: "car", label: "Belső világítás" },
         ],
       },
     },

@@ -19,9 +19,11 @@ Ez az [overextended/ox_lib](https://github.com/overextended/ox_lib) módosított
 | `src/features/dialog/`, `src/solrp/fields.ts`, `src/solrp/modal.ts` | **Megerősítő ablak** (`lib.alertDialog`) és **beviteli ablak** (`lib.inputDialog`) a `menuk.html` és az `interakciok.html` szerint: sötét üvegkártya, a cím utolsó szava színátmenetes, a fő gomb színátmenetes, a Mégse áttetsző. Új mező a megerősítőnél: `danger = true`, ekkor a megerősítő gomb piros keretes (kirúgás, eladás, törlés). A megerősítőt Enterrel is el lehet fogadni, alatta billentyűsúgó van. Minden mezőtípus (szöveg, jelszó, szám, legördülő, többes választó, csúszka, hosszú szöveg, jelölőnégyzet, szín, dátum, idő) közös SolRP-stílust kap a témában. A dátum alapformátuma `ÉÉÉÉ. HH. NN.`, a naptár magyar, az idő alapból 24 órás. A `size` mező a kártya szélességét adja. A Lua felé küldött válaszok változatlanok. |
 | `src/features/progress/` | **Folyamatcsík** (`lib.progressBar`) és **folyamatkör** (`lib.progressCircle`) a `menuk.html` és az `interakciok.html` szerint. Nincs panel: fehér felirat, százalék és vékony fehér vonal, illetve gyűrű. A csík alul középen van. A kör a `position` szerint középen (a célkereszt alatt) vagy alul. A mockup „X Megszakítás” súgója nem jelenik meg, mert a Lua nem küldi el a felületnek, hogy megszakítható-e. A befejezés jelzése a Lua felé változatlan. |
 | `src/features/skillcheck/` | **Ügyességi próba** (`lib.skillCheck`) az `interakciok.html` szerint: vékony gyűrű, fehér célsáv, világító pont, középen a billentyű. Több körnél vonalkák mutatják, hány kör van meg. A játéklogika (sebesség, sávméret, billentyűk) az eredeti. |
+| `src/features/textui/` | **Gombfelirat** (`lib.showTextUI`) az `interakciok.html` szerint: fehér billentyűsapka és felirat panel nélkül. A szokásos `"[E] - Garázs megnyitása"` szövegből billentyű és felirat lesz. A további sorok (`\n`) halványabb, másodlagos lehetőségek. Billentyű nélkül az ikon látszik. Alapból bal oldalt középen van (gyárilag jobbra), a `position` mező működik. Az `iconColor`, a `style` és az `alignIcon` mezőt nem veszi figyelembe. |
+| `src/features/menu/radial/` | **Kerek menü** (`lib.registerRadial`) az `interakciok.html` szerint: üvegkártya-cikkek, a ráhúzott cikk színátmenetes, középen a kiválasztott neve, vagy Bezárás / Vissza. Alul egérsúgó van. A lapozás, a jobb klikkes vissza és a Lua felé küldött üzenetek az eredetiek. |
 | `src/features/dev/` | Magyar próbaadatok. Böngészőben a `?demo=<név>` paraméter betöltéskor elindítja őket. |
 
-Elemenként haladunk. Ami még nincs a táblázatban, az a gyári kinézet.
+Az ox_lib mind a tíz felületi eleme (`src/App.tsx`) át van szabva. A próbapanel csak böngészőben jelenik meg.
 
 ## Fejlesztés böngészőben (Mac)
 
@@ -41,7 +43,9 @@ Megnyitás: http://127.0.0.1:5190/. A jobb alsó csavarkulcs a próbapanel. Köz
 - `?demo=alert`, `?demo=alert-danger`: megerősítő ablak, sima és végleges döntés;
 - `?demo=input`, `?demo=input-all`: beviteli ablak, a mockup mintája és minden mezőtípus;
 - `?demo=progress`, `?demo=circle`, `?demo=circle-bottom`: folyamatcsík és folyamatkör;
-- `?demo=skillcheck`: ügyességi próba három körrel (E billentyű).
+- `?demo=skillcheck`: ügyességi próba három körrel (E billentyű);
+- `?demo=textui`, `?demo=textui-right`: gombfelirat;
+- `?demo=radial`, `?demo=radial-sub`: kerek menü, illetve almenü több oldallal.
 
 A böngészős nézet a gyári `locales/hu.json` gombfeliratait használja. A játékban ehhez a szerver konfigjában `setr ox:locale "hu"` kell.
 

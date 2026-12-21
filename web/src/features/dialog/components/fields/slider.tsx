@@ -1,4 +1,4 @@
-import { Box, Slider, Text } from "@mantine/core";
+import { Input, Slider } from "@mantine/core";
 import { ISlider } from "../../../../typings/dialog";
 import { Control, useController } from "react-hook-form";
 import { FormValues } from "../../InputDialog";
@@ -17,10 +17,10 @@ const SliderField: React.FC<Props> = (props) => {
   });
 
   return (
-    <Box>
-      <Text sx={{ fontSize: 14, fontWeight: 500 }}>{props.row.label}</Text>
+    // SolRP: the same label as every other field (Input.Wrapper is styled in the theme).
+    <Input.Wrapper label={props.row.label}>
       <Slider
-        mb={10}
+        mb={22}
         value={controller.field.value}
         name={controller.field.name}
         ref={controller.field.ref}
@@ -36,7 +36,7 @@ const SliderField: React.FC<Props> = (props) => {
           { value: props.row.max ?? 100, label: props.row.max ?? 100 },
         ]}
       />
-    </Box>
+    </Input.Wrapper>
   );
 };
 

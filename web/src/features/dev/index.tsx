@@ -1,7 +1,7 @@
 import { ActionIcon, Button, Divider, Drawer, Stack, Tooltip } from "@mantine/core";
-import { debugAlert } from "./debug/alert";
+import { debugAlert, debugAlertDanger } from "./debug/alert";
 import { debugContext, debugContextSub } from "./debug/context";
-import { debugInput } from "./debug/input";
+import { debugInput, debugInputAll } from "./debug/input";
 import { debugMenu, debugMenuScrolled } from "./debug/menu";
 import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
 import { debugCircleProgressbar, debugProgressbar } from "./debug/progress";
@@ -19,6 +19,10 @@ const demos: Record<string, () => void> = {
   "menu-scrolled": debugMenuScrolled,
   context: debugContext,
   "context-sub": debugContextSub,
+  alert: debugAlert,
+  "alert-danger": debugAlertDanger,
+  input: debugInput,
+  "input-all": debugInputAll,
 };
 
 // StrictMode runs effects twice in development: the demo must fire only once per page load.
@@ -55,10 +59,16 @@ const Dev: React.FC = () => {
         <Stack>
           <Divider />
           <Button fullWidth onClick={() => debugInput()}>
-            Open input dialog
+            Beviteli ablak
+          </Button>
+          <Button fullWidth onClick={() => debugInputAll()}>
+            Beviteli ablak: minden mezőtípus
           </Button>
           <Button fullWidth onClick={() => debugAlert()}>
-            Open alert dialog
+            Megerősítő ablak
+          </Button>
+          <Button fullWidth onClick={() => debugAlertDanger()}>
+            Megerősítő ablak: végleges döntés
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugContext()}>

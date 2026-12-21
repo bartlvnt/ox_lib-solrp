@@ -10,6 +10,9 @@ interface Props {
   control: Control<FormValues>;
 }
 
+// SolRP: Hungarian date order when the script gives no format.
+const HU_DATE = "YYYY. MM. DD.";
+
 const DateField: React.FC<Props> = (props) => {
   const controller = useController({
     name: `test.${props.index}.value`,
@@ -29,9 +32,9 @@ const DateField: React.FC<Props> = (props) => {
           onChange={(date) => controller.field.onChange(date ? date.getTime() : null)}
           label={props.row.label}
           description={props.row.description}
-          placeholder={props.row.format}
+          placeholder={props.row.format || HU_DATE}
           disabled={props.row.disabled}
-          inputFormat={props.row.format}
+          inputFormat={props.row.format || HU_DATE}
           withAsterisk={props.row.required}
           clearable={props.row.clearable}
           icon={props.row.icon && <LibIcon fixedWidth icon={props.row.icon} />}
@@ -56,9 +59,9 @@ const DateField: React.FC<Props> = (props) => {
           }
           label={props.row.label}
           description={props.row.description}
-          placeholder={props.row.format}
+          placeholder={props.row.format || HU_DATE}
           disabled={props.row.disabled}
-          inputFormat={props.row.format}
+          inputFormat={props.row.format || HU_DATE}
           withAsterisk={props.row.required}
           clearable={props.row.clearable}
           icon={props.row.icon && <LibIcon fixedWidth icon={props.row.icon} />}

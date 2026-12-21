@@ -1,4 +1,7 @@
-import { Button, Group, Modal, Stack } from "@mantine/core";
+// SolRP: ox_lib's input dialog as the "Párbeszédablak" (design/mockups/menuk.html). The fields
+// keep ox_lib's Mantine components, restyled in the theme (solrp/fields.ts); the form logic
+// and the NUI messages are unchanged.
+import { Modal } from "@mantine/core";
 import React from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { useLocales } from "../../providers/LocaleProvider";
@@ -16,6 +19,9 @@ import DateField from "./components/fields/date";
 import TextareaField from "./components/fields/textarea";
 import TimeField from "./components/fields/time";
 import dayjs from "dayjs";
+import { AccentTitle } from "../../solrp/Title";
+import { modalStyles, modalWidth } from "../../solrp/modal";
+import s from "./dialog.module.css";
 
 export type FormValues = {
   test: {
@@ -125,16 +131,15 @@ const InputDialog: React.FC = () => {
         centered
         closeOnEscape={fields.options?.allowCancel !== false}
         closeOnClickOutside={false}
-        size={fields.options?.size || "xs"}
-        styles={{ title: { textAlign: "center", width: "100%", fontSize: 18 } }}
-        title={fields.heading}
+        size={modalWidth(fields.options?.size ?? "sm")}
         withCloseButton={false}
-        overlayOpacity={0.5}
         transition="fade"
         exitTransitionDuration={150}
+        styles={modalStyles}
       >
+        <AccentTitle text={fields.heading} className={s.title} />
         <form onSubmit={onSubmit}>
-          <Stack>
+          <div className={s.fields}>
             {fieldForm.fields.map((item, index) => {
               const row = fields.rows[index];
               return (
@@ -173,21 +178,20 @@ const InputDialog: React.FC = () => {
                 </React.Fragment>
               );
             })}
-            <Group position="right" spacing={10}>
-              <Button
-                uppercase
-                variant="default"
-                onClick={() => handleClose()}
-                mr={3}
-                disabled={fields.options?.allowCancel === false}
-              >
-                {locale.ui.cancel}
-              </Button>
-              <Button uppercase variant="light" type="submit">
-                {locale.ui.confirm}
-              </Button>
-            </Group>
-          </Stack>
+          </div>
+          <div className={s.buttons}>
+            <button
+              type="button"
+              className={`${s.button} ${s.ghost}`}
+              onClick={() => handleClose()}
+              disabled={fields.options?.allowCancel === false}
+            >
+              {locale.ui.cancel}
+            </button>
+            <button type="submit" className={`${s.button} ${s.primary}`}>
+              {locale.ui.confirm}
+            </button>
+          </div>
         </form>
       </Modal>
     </>

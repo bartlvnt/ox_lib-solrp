@@ -1,0 +1,176 @@
+// SolRP: Mantine component styles for every form field ox_lib's input dialog can show
+// (design/mockups/menuk.html "Párbeszédablak", design/menu.px.css .field). Applied once in the
+// theme, so text, number, select, multi-select, textarea, checkbox, slider, color, date and time
+// fields all share the look: a faint tile, white outline on focus, small uppercase labels.
+import type { MantineThemeOverride } from "@mantine/core";
+
+const mpx = (n: number) => `calc(${n} * var(--mpx))`;
+
+const field = {
+  minHeight: mpx(40),
+  height: "auto",
+  paddingTop: 0,
+  paddingBottom: 0,
+  border: 0,
+  borderRadius: "var(--radius-m)",
+  background: "var(--color-tile)",
+  boxShadow: "inset 0 0 0 1px var(--color-selected)",
+  color: "var(--color-text)",
+  fontFamily: "var(--font-ui)",
+  fontSize: "var(--text-md)",
+  fontWeight: 600,
+  transition: "box-shadow var(--dur-fast) var(--ease)",
+  "&::placeholder": { color: "var(--color-text-muted)", fontWeight: 500 },
+  "&:focus, &:focus-within": { boxShadow: "inset 0 0 0 1.5px var(--color-text)", outline: "none" },
+  "&[data-invalid]": { boxShadow: "inset 0 0 0 1.5px var(--color-danger)", color: "var(--color-text)" },
+  "&:disabled, &[data-disabled]": { opacity: 0.5, background: "var(--color-tile)", color: "var(--color-text)" },
+};
+
+const label = {
+  marginBottom: mpx(6),
+  fontFamily: "var(--font-display)",
+  fontWeight: 600,
+  fontSize: "var(--text-label)",
+  letterSpacing: "var(--tracking-label)",
+  textTransform: "uppercase" as const,
+  color: "var(--color-text-muted)",
+};
+
+// Drop-downs (select options, date picker, color picker) are small glass cards.
+const dropdown = {
+  padding: mpx(6),
+  border: 0,
+  borderRadius: "var(--radius-m)",
+  // Opaque: a drop-down covers other fields, which must not shine through.
+  background: "var(--sheen-card), var(--color-bg)",
+  boxShadow: "var(--shadow-card), inset 0 0 0 1px var(--color-card-line)",
+  color: "var(--color-text)",
+};
+
+const option = {
+  borderRadius: "var(--radius-s)",
+  color: "var(--color-text-soft)",
+  fontSize: "var(--text-md)",
+  fontWeight: 600,
+  "&[data-hovered], &:hover": { background: "var(--color-tile)", color: "var(--color-text)" },
+  "&[data-selected], &[data-selected]:hover": { background: "var(--color-text)", color: "var(--color-ink)" },
+};
+
+const calendar = {
+  calendarHeaderLevel: { color: "var(--color-text)", fontWeight: 700 },
+  calendarHeaderControl: { color: "var(--color-text-muted)", "&:hover": { background: "var(--color-tile)" } },
+  weekday: { color: "var(--color-text-muted)" },
+  day: {
+    borderRadius: "var(--radius-s)",
+    color: "var(--color-text)",
+    "&:hover": { background: "var(--color-tile)" },
+    "&[data-weekend]": { color: "var(--color-text-soft)" },
+    "&[data-outside]": { color: "var(--color-text-muted)", opacity: 0.5 },
+    "&[data-in-range]": { background: "var(--color-selected)", borderRadius: 0 },
+    "&[data-selected], &[data-selected]:hover, &[data-first-in-range], &[data-last-in-range]": {
+      background: "var(--color-text)",
+      color: "var(--color-ink)",
+      borderRadius: "var(--radius-s)",
+    },
+  },
+};
+
+export const fieldComponents: MantineThemeOverride["components"] = {
+  Input: {
+    styles: () => ({
+      input: field,
+      icon: { color: "var(--color-text-muted)" },
+      rightSection: { color: "var(--color-text-muted)" },
+    }),
+  },
+  InputWrapper: {
+    styles: () => ({
+      label,
+      required: { color: "var(--color-danger)" },
+      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: mpx(11.5), color: "var(--color-text-muted)" },
+      error: { marginTop: mpx(4), fontSize: mpx(11.5), color: "var(--color-danger)" },
+    }),
+  },
+  PasswordInput: {
+    styles: () => ({ input: field, innerInput: { color: "var(--color-text)", fontWeight: 600, height: "100%" } }),
+  },
+  Select: { styles: () => ({ dropdown, item: option }) },
+  MultiSelect: {
+    styles: () => ({
+      dropdown,
+      item: option,
+      // Picked values are chips (shared.css .chip).
+      value: {
+        height: mpx(22),
+        margin: mpx(3),
+        borderRadius: "var(--radius-pill)",
+        background: "var(--color-chip)",
+        color: "var(--color-text)",
+        fontFamily: "var(--font-display)",
+        fontWeight: 600,
+        fontSize: "var(--text-label)",
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+      },
+      searchInput: { color: "var(--color-text)" },
+    }),
+  },
+  NumberInput: {
+    styles: () => ({
+      control: {
+        border: 0,
+        color: "var(--color-text-muted)",
+        background: "transparent",
+        "&:hover": { color: "var(--color-text)", background: "var(--color-tile)" },
+      },
+    }),
+  },
+  Textarea: { styles: () => ({ input: { paddingTop: mpx(10), paddingBottom: mpx(10) } }) },
+  // The list menu's checkbox: a key-cap sized square, white with a dark tick when on.
+  Checkbox: {
+    styles: () => ({
+      input: {
+        width: mpx(18),
+        height: mpx(18),
+        border: 0,
+        borderRadius: "var(--radius-key)",
+        background: "transparent",
+        boxShadow: "inset 0 0 0 1.5px var(--color-glass-line)",
+        cursor: "pointer",
+        "&:checked": { background: "var(--color-text)", boxShadow: "none" },
+        "&:checked + svg": { color: "var(--color-ink) !important" },
+      },
+      inner: { width: mpx(18), height: mpx(18) },
+      icon: { width: mpx(11) },
+      label: { paddingLeft: mpx(10), color: "var(--color-text)", fontSize: "var(--text-md)", fontWeight: 600 },
+    }),
+  },
+  // The HUD line meter as a slider (shared.css .sl).
+  Slider: {
+    styles: () => ({
+      track: { height: mpx(3), "&::before": { background: "var(--color-track)" } },
+      bar: { background: "var(--color-text)" },
+      thumb: {
+        width: mpx(12),
+        height: mpx(12),
+        border: 0,
+        background: "var(--color-text)",
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.5)",
+      },
+      label: {
+        background: "var(--color-text)",
+        color: "var(--color-ink)",
+        fontFamily: "var(--font-display)",
+        fontWeight: 800,
+      },
+      mark: { display: "none" },
+      markLabel: { marginTop: mpx(6), fontSize: mpx(11.5), color: "var(--color-text-muted)" },
+    }),
+  },
+  ColorInput: { styles: () => ({ dropdown }) },
+  Popover: { styles: () => ({ dropdown }) },
+  // The calendar's days are styled under the picker's name (Mantine's __staticSelector).
+  DatePicker: { styles: () => ({ dropdown, ...calendar }) },
+  DateRangePicker: { styles: () => ({ dropdown, ...calendar }) },
+
+};

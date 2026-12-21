@@ -9,4 +9,6 @@ export interface AlertProps {
     cancel?: string;
     confirm?: string;
   };
+  /** SolRP: an irreversible decision; the confirm button is red outlined. */
+  danger?: boolean;
 }

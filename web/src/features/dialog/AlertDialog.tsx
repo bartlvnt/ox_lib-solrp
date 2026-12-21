@@ -1,23 +1,23 @@
-import { Button, createStyles, Group, Modal, Stack, useMantineTheme } from "@mantine/core";
-import { useState } from "react";
+// SolRP: ox_lib's alert dialog as the "Megerősítő ablak" (design/mockups/interakciok.html).
+// The NUI messages and the "confirm"/"cancel" answers are ox_lib's.
+// SolRP additions:
+// - `danger: true` marks an irreversible decision: the confirm button is red outlined
+//   instead of the gradient (lib.alertDialog forwards unknown fields to the NUI unchanged);
+// - Enter confirms, as the key hint says (Esc cancels, as in stock ox_lib).
+import { Modal } from "@mantine/core";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { fetchNui } from "../../utils/fetchNui";
 import { useLocales } from "../../providers/LocaleProvider";
 import remarkGfm from "remark-gfm";
 import type { AlertProps } from "../../typings";
-import MarkdownComponents from "../../config/MarkdownComponents";
-
-const useStyles = createStyles((theme) => ({
-  contentStack: {
-    color: theme.colors.dark[2],
-  },
-}));
+import { AccentTitle } from "../../solrp/Title";
+import { modalStyles, modalWidth } from "../../solrp/modal";
+import s from "./dialog.module.css";
 
 const AlertDialog: React.FC = () => {
   const { locale } = useLocales();
-  const { classes } = useStyles();
-  const theme = useMantineTheme();
   const [opened, setOpened] = useState(false);
   const [dialogData, setDialogData] = useState<AlertProps>({
     header: "",
@@ -38,52 +38,63 @@ const AlertDialog: React.FC = () => {
     setOpened(false);
   });
 
+  useEffect(() => {
+    if (!opened) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Enter" && e.code !== "NumpadEnter") return;
+      // Without this, Enter would also click the focused button: two answers for one dialog.
+      e.preventDefault();
+      closeAlert("confirm");
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [opened]);
+
+  const confirmClass = dialogData.danger ? s.danger : s.primary;
+
   return (
-    <>
-      <Modal
-        opened={opened}
-        centered={dialogData.centered}
-        size={dialogData.size || "md"}
-        overflow={dialogData.overflow ? "inside" : "outside"}
-        closeOnClickOutside={false}
-        onClose={() => {
-          setOpened(false);
-          closeAlert("cancel");
-        }}
-        withCloseButton={false}
-        overlayOpacity={0.5}
-        exitTransitionDuration={150}
-        transition="fade"
-        title={<ReactMarkdown components={MarkdownComponents}>{dialogData.header}</ReactMarkdown>}
-      >
-        <Stack className={classes.contentStack}>
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              ...MarkdownComponents,
-              img: ({ ...props }) => <img style={{ maxWidth: "100%", maxHeight: "100%" }} {...props} />,
-            }}
-          >
-            {dialogData.content}
-          </ReactMarkdown>
-          <Group position="right" spacing={10}>
-            {dialogData.cancel && (
-              <Button uppercase variant="default" onClick={() => closeAlert("cancel")} mr={3}>
-                {dialogData.labels?.cancel || locale.ui.cancel}
-              </Button>
-            )}
-            <Button
-              uppercase
-              variant={dialogData.cancel ? "light" : "default"}
-              color={dialogData.cancel ? theme.primaryColor : undefined}
-              onClick={() => closeAlert("confirm")}
-            >
-              {dialogData.labels?.confirm || locale.ui.confirm}
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
-    </>
+    <Modal
+      opened={opened}
+      centered={dialogData.centered}
+      size={modalWidth(dialogData.size ?? "xs")}
+      overflow={dialogData.overflow ? "inside" : "outside"}
+      closeOnClickOutside={false}
+      onClose={() => {
+        setOpened(false);
+        closeAlert("cancel");
+      }}
+      withCloseButton={false}
+      exitTransitionDuration={150}
+      transition="fade"
+      styles={modalStyles}
+    >
+      <AccentTitle text={dialogData.header} className={s.title} />
+      <div className={s.content}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{dialogData.content}</ReactMarkdown>
+      </div>
+      <div className={s.buttons}>
+        {dialogData.cancel && (
+          <button type="button" className={`${s.button} ${s.ghost}`} onClick={() => closeAlert("cancel")}>
+            {dialogData.labels?.cancel || locale.ui.cancel}
+          </button>
+        )}
+        <button type="button" className={`${s.button} ${confirmClass}`} onClick={() => closeAlert("confirm")}>
+          {dialogData.labels?.confirm || locale.ui.confirm}
+        </button>
+      </div>
+      <div className={s.hints}>
+        {dialogData.cancel && (
+          <span className={s.hint}>
+            <span className={`key ${s.smallKey}`}>Esc</span>
+            {dialogData.labels?.cancel || locale.ui.cancel}
+          </span>
+        )}
+        <span className={s.hint}>
+          <span className={`key ${s.smallKey}`}>Enter</span>
+          {dialogData.labels?.confirm || locale.ui.confirm}
+        </span>
+      </div>
+    </Modal>
   );
 };
 

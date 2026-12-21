@@ -27,7 +27,7 @@ const TimeField: React.FC<Props> = (props) => {
       label={props.row.label}
       description={props.row.description}
       disabled={props.row.disabled}
-      format={props.row.format || "12"}
+      format={props.row.format || "24" /* SolRP: 24-hour clock by default */}
       withAsterisk={props.row.required}
       clearable={props.row.clearable}
       icon={props.row.icon && <LibIcon fixedWidth icon={props.row.icon} />}

@@ -3,7 +3,7 @@
 // fork builds on its own. Run it after a token or font change:
 //   node scripts/sync-design.mjs [path/to/rp-szerver/design]
 // Without an argument it looks for the server repo next to this one (../../rp-szerver/design).
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,9 +28,11 @@ const fonts = [
 
 mkdirSync(path.join(target, "fonts"), { recursive: true });
 copyFileSync(path.join(source, "tokens.css"), path.join(target, "tokens.css"));
-// The brand layer: tokens.css imports brands/solrp.css (the default brand).
+// The brand layer: only the brand files tokens.css imports (brands/solrp.css, the default brand).
+// Device brands (the phone's lumio.css, ironleaf.css) are not needed here.
 mkdirSync(path.join(target, "brands"), { recursive: true });
-for (const brand of readdirSync(path.join(source, "brands")).filter((f) => f.endsWith(".css"))) {
+const imported = [...readFileSync(path.join(source, "tokens.css"), "utf8").matchAll(/@import\s+url\("brands\/([\w-]+\.css)"\)/g)].map((m) => m[1]);
+for (const brand of imported) {
   copyFileSync(path.join(source, "brands", brand), path.join(target, "brands", brand));
 }
 for (const font of fonts) copyFileSync(path.join(source, "fonts", font), path.join(target, "fonts", font));

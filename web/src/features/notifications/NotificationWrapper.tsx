@@ -1,268 +1,106 @@
-import { useNuiEvent } from "../../hooks/useNuiEvent";
-import { toast, Toaster } from "react-hot-toast";
+// SolRP: ox_lib's notification redrawn as the HUD notice plate (design/DESIGN.md, mockups/hud.html).
+// The NUI message is unchanged: { action: "notify", data: NotifyProps } from resource/interface/client/notify.lua.
+// What differs from stock ox_lib:
+// - one notification at a time, the rest wait in a short queue (DESIGN.md: "egyszerre egy látszik");
+// - always top center under the compass: `position` is ignored so every script looks the same;
+// - `style` and `iconColor` are ignored: color only carries meaning (type), never decoration;
+// - no countdown ring (`showDuration` is ignored);
+// - optional `value` (e.g. "+$500") on the right. lib.notify forwards unknown fields to the NUI
+//   unchanged, so scripts can pass it. Its color follows the money, not the type: "+" is green,
+//   a "-" amount is white, or red when the notification is an error.
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Box, Center, createStyles, Group, keyframes, RingProgress, Stack, Text, ThemeIcon } from "@mantine/core";
-import React, { useState } from "react";
-import tinycolor from "tinycolor2";
+import { useNuiEvent } from "../../hooks/useNuiEvent";
 import type { NotificationProps } from "../../typings";
-import MarkdownComponents from "../../config/MarkdownComponents";
 import LibIcon from "../../components/LibIcon";
+import { Icon, isIconName, type IconName } from "../../solrp/Icon";
+import s from "./Notifications.module.css";
 
-import type { ToastPosition } from "react-hot-toast";
+const DEFAULT_MS = 4000;
+// A burst of notifications must not keep the plate busy for minutes.
+const MAX_QUEUE = 5;
 
-const customPositions = {
-  "center-left": {
-    position: "top-left",
-    containerStyle: {
-      top: "50%",
-      bottom: "auto",
-      transform: "translateY(-50%)",
-    },
-  },
-  center: {
-    position: "top-center",
-    containerStyle: {
-      top: "50%",
-      bottom: "auto",
-      transform: "translateY(-50%)",
-    },
-  },
-  "center-right": {
-    position: "top-right",
-    containerStyle: {
-      top: "50%",
-      bottom: "auto",
-      transform: "translateY(-50%)",
-    },
-  },
-} as const satisfies Record<
-  string,
-  {
-    position: ToastPosition;
-    containerStyle: React.CSSProperties;
-  }
->;
+type Tone = "success" | "error" | "warning" | "info";
 
-type CustomPosition = keyof typeof customPositions;
+interface Queued extends NotificationProps {
+  key: number;
+  tone: Tone;
+}
 
-const isCustomPosition = (position: string): position is CustomPosition => position in customPositions;
+let nextKey = 1;
 
-const useStyles = createStyles((theme) => ({
-  container: {
-    width: 300,
-    height: "fit-content",
-    backgroundColor: theme.colors.dark[6],
-    color: theme.colors.dark[0],
-    padding: 12,
-    borderRadius: theme.radius.sm,
-    fontFamily: "Roboto",
-    boxShadow: theme.shadows.sm,
-  },
-  title: {
-    fontWeight: 500,
-    lineHeight: "normal",
-  },
-  description: {
-    fontSize: 12,
-    color: theme.colors.dark[2],
-    fontFamily: "Roboto",
-    lineHeight: "normal",
-  },
-  descriptionOnly: {
-    fontSize: 14,
-    color: theme.colors.dark[2],
-    fontFamily: "Roboto",
-    lineHeight: "normal",
-  },
-}));
-
-const createAnimation = (from: string, to: string, visible: boolean) =>
-  keyframes({
-    from: {
-      opacity: visible ? 0 : 1,
-      transform: `translate${from}`,
-    },
-    to: {
-      opacity: visible ? 1 : 0,
-      transform: `translate${to}`,
-    },
-  });
-
-const getAnimation = (visible: boolean, position: string) => {
-  const animationOptions = visible ? "0.2s ease-out forwards" : "0.4s ease-in forwards";
-  let animation: { from: string; to: string };
-
-  if (visible) {
-    animation = position.includes("bottom") ? { from: "Y(30px)", to: "Y(0px)" } : { from: "Y(-30px)", to: "Y(0px)" };
-  } else {
-    if (position.includes("right")) {
-      animation = { from: "X(0px)", to: "X(100%)" };
-    } else if (position.includes("left")) {
-      animation = { from: "X(0px)", to: "X(-100%)" };
-    } else if (position === "top-center") {
-      animation = { from: "Y(0px)", to: "Y(-100%)" };
-    } else if (position === "bottom-center") {
-      animation = { from: "Y(0px)", to: "Y(100%)" };
-    } else {
-      animation = { from: "X(0px)", to: "X(100%)" };
-    }
-  }
-
-  return `${createAnimation(animation.from, animation.to, visible)} ${animationOptions}`;
+const toneOf = (type?: string): Tone => {
+  if (type === "success" || type === "error" || type === "warning") return type;
+  return "info";
 };
 
-const durationCircle = keyframes({
-  "0%": { strokeDasharray: `0, ${15.1 * 2 * Math.PI}` },
-  "100%": { strokeDasharray: `${15.1 * 2 * Math.PI}, 0` },
-});
+const TONE_ICON: Record<Tone, IconName> = {
+  info: "bell",
+  success: "check",
+  error: "cross",
+  warning: "alert",
+};
+
+const sameId = (a: Queued, id: NotificationProps["id"]) => id !== undefined && a.id?.toString() === id.toString();
 
 const Notifications: React.FC = () => {
-  const { classes } = useStyles();
-  const [toastKey, setToastKey] = useState(0);
+  const [queue, setQueue] = useState<Queued[]>([]);
+  const [leaving, setLeaving] = useState(false);
+  const current = queue[0];
+  const currentKey = current?.key;
 
   useNuiEvent<NotificationProps>("notify", (data) => {
     if (!data.title && !data.description) return;
 
-    const toastId = data.id?.toString();
-    const duration = data.duration || 3000;
-
-    let iconColor: string;
-    let position = data.position || "top-right";
-
-    data.showDuration = data.showDuration !== undefined ? data.showDuration : true;
-
-    if (toastId) setToastKey((prevKey) => prevKey + 1);
-
-    // Backwards compat with old notifications
-    switch (position) {
-      case "top":
-        position = "top-center";
-        break;
-      case "bottom":
-        position = "bottom-center";
-        break;
-    }
-
-    if (!data.icon) {
-      switch (data.type) {
-        case "error":
-          data.icon = "circle-xmark";
-          break;
-        case "success":
-          data.icon = "circle-check";
-          break;
-        case "warning":
-          data.icon = "circle-exclamation";
-          break;
-        default:
-          data.icon = "circle-info";
-          break;
-      }
-    }
-
-    if (!data.iconColor) {
-      switch (data.type) {
-        case "error":
-          iconColor = "red.6";
-          break;
-        case "success":
-          iconColor = "teal.6";
-          break;
-        case "warning":
-          iconColor = "yellow.6";
-          break;
-        default:
-          iconColor = "blue.6";
-          break;
-      }
-    } else {
-      iconColor = tinycolor(data.iconColor).toRgbString();
-    }
-
-    toast.custom(
-      (t) => (
-        <Box
-          sx={{
-            animation: getAnimation(t.visible, position),
-            ...data.style,
-          }}
-          className={`${classes.container}`}
-        >
-          <Group noWrap spacing={12}>
-            {data.icon && (
-              <>
-                {data.showDuration ? (
-                  <RingProgress
-                    key={toastKey}
-                    size={38}
-                    thickness={2}
-                    sections={[{ value: 100, color: iconColor }]}
-                    style={{ alignSelf: !data.alignIcon || data.alignIcon === "center" ? "center" : "start" }}
-                    styles={{
-                      root: {
-                        "> svg > circle:nth-of-type(2)": {
-                          animation: `${durationCircle} linear forwards reverse`,
-                          animationDuration: `${duration}ms`,
-                        },
-                        margin: -3,
-                      },
-                    }}
-                    label={
-                      <Center>
-                        <ThemeIcon
-                          color={iconColor}
-                          radius="xl"
-                          size={32}
-                          variant={tinycolor(iconColor).getAlpha() < 0 ? undefined : "light"}
-                        >
-                          <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} />
-                        </ThemeIcon>
-                      </Center>
-                    }
-                  />
-                ) : (
-                  <ThemeIcon
-                    color={iconColor}
-                    radius="xl"
-                    size={32}
-                    variant={tinycolor(iconColor).getAlpha() < 0 ? undefined : "light"}
-                    style={{ alignSelf: !data.alignIcon || data.alignIcon === "center" ? "center" : "start" }}
-                  >
-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} />
-                  </ThemeIcon>
-                )}
-              </>
-            )}
-            <Stack spacing={0}>
-              {data.title && <Text className={classes.title}>{data.title}</Text>}
-              {data.description && (
-                <ReactMarkdown
-                  components={MarkdownComponents}
-                  className={`${!data.title ? classes.descriptionOnly : classes.description} description`}
-                >
-                  {data.description}
-                </ReactMarkdown>
-              )}
-            </Stack>
-          </Group>
-        </Box>
-      ),
-      {
-        id: toastId,
-        duration,
-        ...(isCustomPosition(position) ? { toasterId: position } : { position: position as ToastPosition }),
-      },
-    );
+    setQueue((q) => {
+      const next: Queued = { ...data, key: nextKey++, tone: toneOf(data.type) };
+      // Same id: update in place (ox_lib uses ids to replace a notification that is still shown).
+      const index = q.findIndex((item) => sameId(item, data.id));
+      if (index !== -1) return q.map((item, i) => (i === index ? next : item));
+      return q.length >= MAX_QUEUE ? q : [...q, next];
+    });
   });
 
-  return (
-    <>
-      <Toaster />
+  useEffect(() => {
+    if (currentKey === undefined) return;
+    setLeaving(false);
+    const timer = window.setTimeout(() => setLeaving(true), current.duration || DEFAULT_MS);
+    return () => window.clearTimeout(timer);
+    // The timer restarts only when another notification takes the plate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentKey]);
 
-      {Object.entries(customPositions).map(([id, options]) => (
-        <Toaster key={id} toasterId={id} position={options.position} containerStyle={options.containerStyle} />
-      ))}
-    </>
+  if (!current) return null;
+
+  const toneClass = current.tone === "info" ? "" : s[current.tone];
+  const valueClass = current.value?.startsWith("+") ? s.success : current.tone === "error" ? s.error : "";
+
+  return (
+    <div className={s.stage}>
+      <div
+        key={current.key}
+        className={`${s.plate} ${leaving ? s.leaving : ""}`}
+        role="status"
+        onAnimationEnd={() => {
+          // Fires for the enter animation too; only the exit one advances the queue.
+          if (leaving) setQueue((q) => q.slice(1));
+        }}
+      >
+        <span className={`${s.icon} ${toneClass}`}>
+          {current.icon === undefined || isIconName(current.icon) ? (
+            <Icon name={isIconName(current.icon) ? current.icon : TONE_ICON[current.tone]} />
+          ) : (
+            // Other scripts pass Font Awesome names: keep them working, in the text color.
+            <LibIcon icon={current.icon} fixedWidth animation={current.iconAnimation} />
+          )}
+        </span>
+        <span className={s.text}>
+          {current.title && <span className={s.title}>{current.title}</span>}
+          {current.description && <ReactMarkdown className={s.message}>{current.description}</ReactMarkdown>}
+        </span>
+        {current.value && <span className={`num ${s.value} ${valueClass}`}>{current.value}</span>}
+      </div>
+    </div>
   );
 };
 

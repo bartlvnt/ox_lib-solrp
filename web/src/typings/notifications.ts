@@ -16,4 +16,6 @@ export interface NotificationProps {
   id?: number | string;
   type?: string;
   alignIcon?: "top" | "center";
+  /** SolRP: amount on the right, e.g. "+$500". "+" is green, "-" white (red on an error). */
+  value?: string;
 }

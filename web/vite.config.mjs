@@ -12,6 +12,9 @@ export default defineConfig({
   build: {
     outDir: "build",
     target: "esnext",
+    // SolRP: the release fxmanifest.lua only serves *.html, assets/*.js, assets/*.css and
+    // fonts/*.ttf. Our woff2 fonts (~30 kB each) are inlined into the CSS so they load in game.
+    assetsInlineLimit: 64 * 1024,
   },
   esbuild: {
     logOverride: { "this-is-undefined-in-esm": "silent" },

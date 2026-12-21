@@ -1,0 +1,90 @@
+/* SolRP notification: the HUD notice plate (design/mockups/hud.html, szn_hud Island).
+ * One at a time, under the compass, scale + fade in and out. */
+.stage {
+  position: fixed;
+  left: 50%;
+  top: calc(52 * var(--mpx));
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 10;
+}
+.plate {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--mpx));
+  max-width: calc(560 * var(--mpx));
+  padding: calc(10 * var(--mpx)) calc(18 * var(--mpx)) calc(10 * var(--mpx)) calc(14 * var(--mpx));
+  border-radius: var(--radius-s);
+  background: var(--color-notice);
+  box-shadow: inset 0 0 0 1px var(--color-glass-line);
+  color: var(--color-text);
+  transform-origin: center top;
+  animation: enter var(--dur) var(--ease) both;
+}
+.leaving {
+  animation: leave var(--dur) var(--ease) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.icon {
+  flex: none;
+  display: flex;
+  color: var(--color-text-soft);
+}
+.icon svg {
+  width: calc(16 * var(--mpx));
+  height: calc(16 * var(--mpx));
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--mpx));
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+}
+.message {
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.message p {
+  margin: 0;
+}
+.message strong {
+  font-weight: 800;
+}
+.value {
+  flex: none;
+  margin-left: calc(20 * var(--mpx));
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+/* Meaning colors only (DESIGN.md rule 4). */
+.success {
+  color: var(--color-cash);
+}
+.error {
+  color: var(--color-danger);
+}
+.warning {
+  color: var(--color-warn);
+}

@@ -3,16 +3,32 @@ import { debugAlert } from "./debug/alert";
 import { debugContext } from "./debug/context";
 import { debugInput } from "./debug/input";
 import { debugMenu } from "./debug/menu";
-import { debugCustomNotification } from "./debug/notification";
+import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
 import { debugCircleProgressbar, debugProgressbar } from "./debug/progress";
 import { debugTextUI } from "./debug/textui";
 import { debugSkillCheck } from "./debug/skillcheck";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { debugRadial } from "./debug/radial";
 import LibIcon from "../../components/LibIcon";
 
+// SolRP: ?demo=<name> in the browser preview fires that element's sample data on load.
+const demos: Record<string, () => void> = {
+  notify: debugCustomNotification,
+  "notify-update": debugNotificationUpdate,
+};
+
+// StrictMode runs effects twice in development: the demo must fire only once per page load.
+let demoFired = false;
+
 const Dev: React.FC = () => {
   const [opened, setOpened] = useState(false);
+
+  useEffect(() => {
+    const demo = new URLSearchParams(window.location.search).get("demo");
+    if (demoFired || !demo || !demos[demo]) return;
+    demoFired = true;
+    demos[demo]();
+  }, []);
 
   return (
     <>
@@ -52,7 +68,10 @@ const Dev: React.FC = () => {
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugCustomNotification()}>
-            Send notification
+            Értesítések (sorban)
+          </Button>
+          <Button fullWidth onClick={() => debugNotificationUpdate()}>
+            Értesítés frissítése (azonos id)
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugProgressbar()}>

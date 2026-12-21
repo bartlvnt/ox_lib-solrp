@@ -1,0 +1,57 @@
+# ox_lib – SolRP felület
+
+Ez az [overextended/ox_lib](https://github.com/overextended/ox_lib) módosított változata a SolRP szerverhez. **Csak a felület (`web/`) változott**, a Lua-logika a gyári. Minden script, amely ox_libet hív, így a SolRP kinézetét kapja.
+
+- Alap: **v3.43.2**. A mi változtatásaink a `solrp` ágon vannak.
+- A dizájn forrása nem itt van, hanem a SolRP szerver repójában (`design/DESIGN.md`, `design/tokens.css`).
+- Licenc: az ox_lib LGPL-3.0, ez a módosított változat is (`../LICENSE`).
+
+## Mi változott
+
+| Hely | Változás |
+|---|---|
+| `src/solrp/design/` | A SolRP tokenek és betűk másolata. Ne kézzel szerkeszd, hanem a `scripts/sync-design.mjs` futtatásával frissítsd. |
+| `src/solrp/` | Közös alapstílus (`base.css`) és vonalas ikonok (`Icon.tsx`). |
+| `src/main.tsx`, `src/theme/index.ts` | A tokenek betöltése, a SolRP-betű. A böngészős háttér helyi kép, nem internetről jön. |
+| `vite.config.mjs` | A betűk a CSS-be ágyazva, mert a kiadás `fxmanifest.lua`-ja csak a `.html`, `.js`, `.css` és `.ttf` fájlokat szolgálja ki. |
+| `src/features/notifications/` | **Értesítés:** a HUD értesítőlapkája. Egyszerre egy látszik, a többi sorban áll. Mindig felül középen jelenik meg, a `position`, a `style`, az `iconColor` és a `showDuration` mezőt nem veszi figyelembe. Új mező: `value` (például `"+$500"`). A `+` zöld, a `-` fehér, hibánál piros. |
+| `src/features/dev/` | Magyar próbaadatok. Böngészőben a `?demo=<név>` paraméter betöltéskor elindítja őket. |
+
+Elemenként haladunk. Ami még nincs a táblázatban, az a gyári kinézet.
+
+## Fejlesztés böngészőben (Mac)
+
+```sh
+cd web
+npx pnpm@9 install --frozen-lockfile
+node scripts/sync-design.mjs ../../rp-szerver/design   # tokenek, betűk, helyi háttérkép
+npx pnpm@9 exec vite --port 5190
+```
+
+Megnyitás: http://127.0.0.1:5190/. A jobb alsó csavarkulcs a próbapanel. Közvetlen próbák:
+
+- `?demo=notify`: hat értesítés egymás után;
+- `?demo=notify-update`: azonos `id`-jű értesítés frissítése.
+
+A háttérkép (`web/dev/preview.jpg`) csak helyben van, nem kerül a repóba és a buildbe.
+
+## Telepítés a szerverre
+
+A Lua a gyári kiadásé, csak a felületet cseréljük.
+
+1. A szerveren a hivatalos `ox_lib` v3.43.2 kiadás fut (a GitHub-kiadás `ox_lib.zip` fájlja).
+2. Itt: `cd web && npx pnpm@9 run build`. Az eredmény a `web/build/` mappában lesz.
+3. A szerveren az `ox_lib/dist/web/` tartalmát cseréld le a `web/build/` tartalmára.
+4. txAdmin konzol: `restart ox_lib`. Ha nem jó, a hivatalos zip `dist/web/` mappája visszaállítja a gyári felületet.
+
+## Upstream frissítés átvétele
+
+```sh
+git fetch upstream --tags
+git checkout solrp
+git rebase --onto vX.Y.Z v3.43.2 solrp   # vX.Y.Z: az új hivatalos kiadás
+```
+
+- Ütközés csak akkor lehet, ha az új kiadás ugyanazt a felületfájlt módosította, mint mi. Ilyenkor a gyári változást kézzel átvesszük a mi változatunkba.
+- Utána ellenőrizd, hogy a NUI-üzenetek alakja (`resource/interface/client/*.lua` → `src/typings/`) nem változott-e.
+- Írd át ebben a README-ben az alapverziót, a szerver `CLAUDE.md`-jében az ox_lib verzióját, és telepítsd az új hivatalos zipet a fenti lépésekkel.

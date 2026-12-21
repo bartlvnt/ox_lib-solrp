@@ -1,0 +1,7 @@
+/* SolRP base styles on top of ox_lib's own index.css.
+ * Sizes are written in mockup pixels: calc(N * var(--mpx)) (see design/DESIGN.md). */
+body {
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  color: var(--color-text);
+}

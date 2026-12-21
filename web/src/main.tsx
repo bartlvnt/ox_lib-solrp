@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./solrp/design/tokens.css";
+import "./solrp/base.css";
 import App from "./App";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
@@ -16,11 +18,9 @@ library.add(fas, far, fab);
 if (isEnvBrowser()) {
   const root = document.getElementById("root");
 
-  // https://i.imgur.com/iPTAdYV.png - Night time img
-  root!.style.backgroundImage = 'url("https://i.imgur.com/3pzRj9n.png")';
-  root!.style.backgroundSize = "cover";
-  root!.style.backgroundRepeat = "no-repeat";
-  root!.style.backgroundPosition = "center";
+  // SolRP: a local game-like picture (web/dev/preview.jpg, copied by scripts/sync-design.mjs),
+  // never an image from the internet. Set from JS so the build never bundles it.
+  root!.style.background = 'var(--color-bg) url("/dev/preview.jpg") center / cover no-repeat';
 }
 
 const root = document.getElementById("root");

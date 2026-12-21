@@ -56,9 +56,12 @@ A háttérkép (`web/dev/preview.jpg`) csak helyben van, nem kerül a repóba é
 A Lua a gyári kiadásé, csak a felületet cseréljük.
 
 1. A szerveren a hivatalos `ox_lib` v3.43.2 kiadás fut (a GitHub-kiadás `ox_lib.zip` fájlja).
-2. Itt: `cd web && npx pnpm@9 run build`. Az eredmény a `web/build/` mappában lesz.
-3. A szerveren az `ox_lib/dist/web/` tartalmát cseréld le a `web/build/` tartalmára.
-4. txAdmin konzol: `restart ox_lib`. Ha nem jó, a hivatalos zip `dist/web/` mappája visszaállítja a gyári felületet.
+2. Build: `cd web && npx pnpm@9 install --frozen-lockfile && npx pnpm@9 run build`. Az eredmény a `web/build/` mappában lesz.
+3. A szerveren az `ox_lib/dist/web/` tartalmát cseréld le a `web/build/` tartalmára (Windowson: `robocopy web\build <ox_lib>\dist\web /MIR`).
+4. A `server.cfg`-be: `setr ox:locale "hu"` (magyar gombfeliratok).
+5. A teljes szerver újraindítása. Ha nem jó, a hivatalos zip `dist/web/` mappája visszaállítja a gyári felületet.
+
+A Shadow PC-s lépésenkénti leírás a szerver repójában van: `docs/ox_lib-telepites.md`.
 
 ## Upstream frissítés átvétele
 

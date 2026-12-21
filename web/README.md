@@ -15,6 +15,7 @@ Ez az [overextended/ox_lib](https://github.com/overextended/ox_lib) módosított
 | `src/main.tsx`, `src/theme/index.ts` | A tokenek betöltése, a SolRP-betű. A böngészős háttér helyi kép, nem internetről jön. |
 | `vite.config.mjs` | A betűk a CSS-be ágyazva, mert a kiadás `fxmanifest.lua`-ja csak a `.html`, `.js`, `.css` és `.ttf` fájlokat szolgálja ki. |
 | `src/features/notifications/` | **Értesítés:** a HUD értesítőlapkája. Egyszerre egy látszik, a többi sorban áll. Mindig felül középen jelenik meg, a `position`, a `style`, az `iconColor` és a `showDuration` mezőt nem veszi figyelembe. Új mező: `value` (például `"+$500"`). A `+` zöld, a `-` fehér, hibánál piros. |
+| `src/features/menu/` | **Listamenü** (`lib.registerMenu`) és **helyi menü** (`lib.registerContext`) a `menuk.html` szerint: sötét üvegkártya, csempe-sorok, a kiválasztott sor fehér keretes. A cím utolsó szava kapja a színátmenetet. A listában a leírás a kiválasztott sor második sorában jelenik meg (gyárilag tooltip), alul billentyűsúgó van. A helyi menünél a ráhúzott sor ikonja kapja a színátmenetet, a `metadata` és az `image` kis kártyán jelenik meg a menü mellett. A folyamatsáv vonalmérő, 25% alatt piros. A `colorScheme` és az `iconColor` mezőt nem veszi figyelembe. A jelölőnégyzet új elem, mockup nélkül. A Lua felé küldött üzenetek változatlanok. |
 | `src/features/dev/` | Magyar próbaadatok. Böngészőben a `?demo=<név>` paraméter betöltéskor elindítja őket. |
 
 Elemenként haladunk. Ami még nincs a táblázatban, az a gyári kinézet.
@@ -31,7 +32,9 @@ npx pnpm@9 exec vite --port 5190
 Megnyitás: http://127.0.0.1:5190/. A jobb alsó csavarkulcs a próbapanel. Közvetlen próbák:
 
 - `?demo=notify`: hat értesítés egymás után;
-- `?demo=notify-update`: azonos `id`-jű értesítés frissítése.
+- `?demo=notify-update`: azonos `id`-jű értesítés frissítése;
+- `?demo=menu`, `?demo=menu-scrolled`: listamenü;
+- `?demo=context`, `?demo=context-sub`: helyi menü és almenü.
 
 A háttérkép (`web/dev/preview.jpg`) csak helyben van, nem kerül a repóba és a buildbe.
 

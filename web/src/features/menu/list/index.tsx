@@ -1,55 +1,22 @@
-import { Box, createStyles, Stack, Tooltip } from "@mantine/core";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+// SolRP: the list menu as a dark glass card (design/mockups/menuk.html, "Lista menü").
+// The logic and the NUI callbacks are ox_lib's; only the rendering changed.
+import React, { useEffect, useRef, useState } from "react";
 import { useNuiEvent } from "../../../hooks/useNuiEvent";
 import ListItem from "./ListItem";
 import Header from "./Header";
 import FocusTrap from "focus-trap-react";
 import { fetchNui } from "../../../utils/fetchNui";
 import type { MenuPosition, MenuSettings } from "../../../typings";
-import LibIcon from "../../../components/LibIcon";
+import { Icon } from "../../../solrp/Icon";
+import { fadeClass, useOverflowFade } from "../../../solrp/useOverflowFade";
+import s from "../menu.module.css";
 
-const useStyles = createStyles((theme, params: { position?: MenuPosition; itemCount: number; selected: number }) => ({
-  tooltip: {
-    backgroundColor: theme.colors.dark[6],
-    color: theme.colors.dark[2],
-    borderRadius: theme.radius.sm,
-    maxWidth: 350,
-    whiteSpace: "normal",
-  },
-  container: {
-    position: "absolute",
-    pointerEvents: "none",
-    marginTop: params.position === "top-left" || params.position === "top-right" ? 5 : 0,
-    marginLeft: params.position === "top-left" || params.position === "bottom-left" ? 5 : 0,
-    marginRight: params.position === "top-right" || params.position === "bottom-right" ? 5 : 0,
-    marginBottom: params.position === "bottom-left" || params.position === "bottom-right" ? 5 : 0,
-    right: params.position === "top-right" || params.position === "bottom-right" ? 1 : undefined,
-    left: params.position === "bottom-left" ? 1 : undefined,
-    bottom: params.position === "bottom-left" || params.position === "bottom-right" ? 1 : undefined,
-    fontFamily: "Roboto",
-    width: 384,
-  },
-  buttonsWrapper: {
-    height: "fit-content",
-    maxHeight: 415,
-    overflow: "hidden",
-    borderRadius: params.itemCount <= 6 || params.selected === params.itemCount - 1 ? theme.radius.md : undefined,
-    backgroundColor: theme.colors.dark[8],
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
-  },
-  scrollArrow: {
-    backgroundColor: theme.colors.dark[8],
-    textAlign: "center",
-    borderBottomLeftRadius: theme.radius.md,
-    borderBottomRightRadius: theme.radius.md,
-    height: 25,
-  },
-  scrollArrowIcon: {
-    color: theme.colors.dark[2],
-    fontSize: 20,
-  },
-}));
+const POSITION_CLASS: Record<MenuPosition, string> = {
+  "top-left": s.topLeft,
+  "top-right": s.topRight,
+  "bottom-left": s.bottomLeft,
+  "bottom-right": s.bottomRight,
+};
 
 const ListMenu: React.FC = () => {
   const [menu, setMenu] = useState<MenuSettings>({
@@ -63,7 +30,8 @@ const ListMenu: React.FC = () => {
   const [checkedStates, setCheckedStates] = useState<Record<number, boolean>>({});
   const listRefs = useRef<Array<HTMLDivElement | null>>([]);
   const firstRenderRef = useRef(false);
-  const { classes } = useStyles({ position: menu.position, itemCount: menu.items.length, selected });
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const fade = useOverflowFade(rowsRef, [visible, menu]);
 
   const closeMenu = (ignoreFetch?: boolean, keyPressed?: string, forceClose?: boolean) => {
     if (menu.canClose === false && !forceClose) return;
@@ -167,13 +135,6 @@ const ListMenu: React.FC = () => {
     return () => window.removeEventListener("keydown", keyHandler);
   }, [visible]);
 
-  const isValuesObject = useCallback(
-    (values?: Array<string | { label: string; description: string }>) => {
-      return Array.isArray(values) && typeof values[indexStates[selected]] === "object";
-    },
-    [indexStates, selected],
-  );
-
   useNuiEvent("closeMenu", () => closeMenu(true, undefined, true));
 
   useNuiEvent("setMenu", (data: MenuSettings) => {
@@ -196,55 +157,58 @@ const ListMenu: React.FC = () => {
     listRefs.current[data.startItemIndex]?.focus();
   });
 
+  if (!visible) return null;
+
+  const current = menu.items[selected];
+  const hasValues = Array.isArray(current?.values);
+
   return (
-    <>
-      {visible && (
-        <Tooltip
-          label={
-            isValuesObject(menu.items[selected].values)
-              ? // @ts-ignore
-                menu.items[selected].values[indexStates[selected]].description
-              : menu.items[selected].description
-          }
-          opened={
-            isValuesObject(menu.items[selected].values)
-              ? // @ts-ignore
-                !!menu.items[selected].values[indexStates[selected]].description
-              : !!menu.items[selected].description
-          }
-          transitionDuration={0}
-          classNames={{ tooltip: classes.tooltip }}
-        >
-          <Box className={classes.container}>
-            <Header title={menu.title} />
-            <Box className={classes.buttonsWrapper} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
-              <FocusTrap active={visible}>
-                <Stack spacing={8} p={8} sx={{ overflowY: "scroll" }}>
-                  {menu.items.map((item, index) => (
-                    <React.Fragment key={`menu-item-${index}`}>
-                      {item.label && (
-                        <ListItem
-                          index={index}
-                          item={item}
-                          scrollIndex={indexStates[index]}
-                          checked={checkedStates[index]}
-                          ref={listRefs}
-                        />
-                      )}
-                    </React.Fragment>
-                  ))}
-                </Stack>
-              </FocusTrap>
-            </Box>
-            {menu.items.length > 6 && selected !== menu.items.length - 1 && (
-              <Box className={classes.scrollArrow}>
-                <LibIcon icon="chevron-down" className={classes.scrollArrowIcon} />
-              </Box>
-            )}
-          </Box>
-        </Tooltip>
+    <div className={`${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
+      <Header title={menu.title} />
+      <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
+        <FocusTrap active={visible}>
+          <div>
+            {menu.items.map((item, index) => (
+              <React.Fragment key={`menu-item-${index}`}>
+                {item.label && (
+                  <ListItem
+                    index={index}
+                    item={item}
+                    scrollIndex={indexStates[index]}
+                    checked={checkedStates[index]}
+                    selected={index === selected}
+                    ref={listRefs}
+                  />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </FocusTrap>
+      </div>
+      {fade.bottom && (
+        <div className={s.more}>
+          <Icon name="chevron-down" />
+        </div>
       )}
-    </>
+      <div className={s.hints}>
+        <span className={s.hint}>
+          <span className={`key ${s.smallKey}`}>↑ ↓</span>Váltás
+        </span>
+        {hasValues && (
+          <span className={s.hint}>
+            <span className={`key ${s.smallKey}`}>← →</span>Érték
+          </span>
+        )}
+        <span className={s.hint}>
+          <span className={`key ${s.smallKey}`}>Enter</span>Kiválaszt
+        </span>
+        {menu.canClose !== false && (
+          <span className={s.hint}>
+            <span className={`key ${s.smallKey}`}>Esc</span>Vissza
+          </span>
+        )}
+      </div>
+    </div>
   );
 };
 

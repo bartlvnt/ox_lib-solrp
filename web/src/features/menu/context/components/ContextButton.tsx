@@ -1,11 +1,13 @@
-import { Button, createStyles, Group, HoverCard, Image, Progress, Stack, Text } from "@mantine/core";
+// SolRP: a context menu row from design/mockups/menuk.html ("Helyi menü"): icon square,
+// title and description, arrow. The hovered row is outlined in white and its icon square
+// gets the accent gradient. Clicks go to ox_lib exactly as before.
 import ReactMarkdown from "react-markdown";
 import { ContextMenuProps, Option } from "../../../../typings";
 import { fetchNui } from "../../../../utils/fetchNui";
-import { isIconUrl } from "../../../../utils/isIconUrl";
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
-import MarkdownComponents from "../../../../config/MarkdownComponents";
-import LibIcon from "../../../../components/LibIcon";
+import { Icon } from "../../../../solrp/Icon";
+import { ItemIcon } from "../../../../solrp/ItemIcon";
+import { Meter } from "../../Meter";
+import s from "../../menu.module.css";
 
 const openMenu = (id: string | undefined) => {
   fetchNui<ContextMenuProps>("openContext", { id: id, back: false });
@@ -15,171 +17,58 @@ const clickContext = (id: string) => {
   fetchNui("clickContext", id);
 };
 
-const useStyles = createStyles((theme, params: { disabled?: boolean; readOnly?: boolean }) => ({
-  inner: {
-    justifyContent: "flex-start",
-  },
-  label: {
-    width: "100%",
-    color: params.disabled ? theme.colors.dark[3] : theme.colors.dark[0],
-    whiteSpace: "pre-wrap",
-  },
-  button: {
-    height: "fit-content",
-    width: "100%",
-    padding: 10,
-    "&:hover": {
-      backgroundColor: params.readOnly ? theme.colors.dark[6] : undefined,
-      cursor: params.readOnly ? "unset" : "pointer",
-    },
-    "&:active": {
-      transform: params.readOnly ? "unset" : undefined,
-    },
-  },
-  iconImage: {
-    maxWidth: "25px",
-  },
-  description: {
-    color: params.disabled ? theme.colors.dark[3] : theme.colors.dark[2],
-    fontSize: 12,
-  },
-  dropdown: {
-    padding: 10,
-    color: theme.colors.dark[0],
-    fontSize: 14,
-    maxWidth: 256,
-    width: "fit-content",
-    border: "none",
-  },
-  buttonStack: {
-    gap: 4,
-    flex: "1",
-  },
-  buttonGroup: {
-    gap: 4,
-    flexWrap: "nowrap",
-  },
-  buttonIconContainer: {
-    width: 25,
-    height: 25,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  buttonTitleText: {
-    overflowWrap: "break-word",
-  },
-  buttonArrowContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    width: 25,
-    height: 25,
-  },
-}));
-
-const ContextButton: React.FC<{
+interface Props {
   option: [string, Option];
-}> = ({ option }) => {
-  const button = option[1];
-  const buttonKey = option[0];
-  const { classes } = useStyles({ disabled: button.disabled, readOnly: button.readOnly });
+  hovered: boolean;
+  onHover: (key: string | null, element: HTMLElement | null) => void;
+}
+
+const ContextButton: React.FC<Props> = ({ option, hovered, onHover }) => {
+  const [buttonKey, button] = option;
+  const active = !button.disabled && !button.readOnly;
+  const showArrow = (button.menu || button.arrow) && button.arrow !== false;
+  const hasTitle = button.title || Number.isNaN(+buttonKey);
 
   return (
-    <>
-      <HoverCard
-        position="right-start"
-        disabled={button.disabled || !(button.metadata || button.image)}
-        openDelay={200}
-      >
-        <HoverCard.Target>
-          <Button
-            classNames={{ inner: classes.inner, label: classes.label, root: classes.button }}
-            onClick={() =>
-              !button.disabled && !button.readOnly
-                ? button.menu
-                  ? openMenu(button.menu)
-                  : clickContext(buttonKey)
-                : null
-            }
-            variant="default"
-            disabled={button.disabled}
-          >
-            <Group position="apart" w="100%" noWrap>
-              <Stack className={classes.buttonStack}>
-                {(button.title || Number.isNaN(+buttonKey)) && (
-                  <Group className={classes.buttonGroup}>
-                    {button?.icon && (
-                      <Stack className={classes.buttonIconContainer}>
-                        {typeof button.icon === "string" && isIconUrl(button.icon) ? (
-                          <img src={button.icon} className={classes.iconImage} alt="Missing img" />
-                        ) : (
-                          <LibIcon
-                            icon={button.icon as IconProp}
-                            fixedWidth
-                            size="lg"
-                            style={{ color: button.iconColor }}
-                            animation={button.iconAnimation}
-                          />
-                        )}
-                      </Stack>
-                    )}
-                    <Text className={classes.buttonTitleText}>
-                      <ReactMarkdown components={MarkdownComponents}>{button.title || buttonKey}</ReactMarkdown>
-                    </Text>
-                  </Group>
-                )}
-                {button.description && (
-                  <Text className={classes.description}>
-                    <ReactMarkdown components={MarkdownComponents}>{button.description}</ReactMarkdown>
-                  </Text>
-                )}
-                {button.progress !== undefined && (
-                  <Progress value={button.progress} size="sm" color={button.colorScheme || "dark.3"} />
-                )}
-              </Stack>
-              {(button.menu || button.arrow) && button.arrow !== false && (
-                <Stack className={classes.buttonArrowContainer}>
-                  <LibIcon icon="chevron-right" fixedWidth />
-                </Stack>
-              )}
-            </Group>
-          </Button>
-        </HoverCard.Target>
-        <HoverCard.Dropdown className={classes.dropdown}>
-          {button.image && <Image src={button.image} />}
-          {Array.isArray(button.metadata) ? (
-            button.metadata.map(
-              (
-                metadata: string | { label: string; value?: any; progress?: number; colorScheme?: string },
-                index: number,
-              ) => (
-                <>
-                  <Text key={`context-metadata-${index}`}>
-                    {typeof metadata === "string" ? `${metadata}` : `${metadata.label}: ${metadata?.value ?? ""}`}
-                  </Text>
-
-                  {typeof metadata === "object" && metadata.progress !== undefined && (
-                    <Progress
-                      value={metadata.progress}
-                      size="sm"
-                      color={metadata.colorScheme || button.colorScheme || "dark.3"}
-                    />
-                  )}
-                </>
-              ),
-            )
-          ) : (
-            <>
-              {typeof button.metadata === "object" &&
-                Object.entries(button.metadata).map((metadata: { [key: string]: any }, index) => (
-                  <Text key={`context-metadata-${index}`}>
-                    {metadata[0]}: {metadata[1]}
-                  </Text>
-                ))}
-            </>
-          )}
-        </HoverCard.Dropdown>
-      </HoverCard>
-    </>
+    <div
+      role="button"
+      tabIndex={-1}
+      aria-disabled={button.disabled}
+      className={[
+        s.row,
+        s.contextRow,
+        hovered && active ? s.on : "",
+        button.readOnly ? s.readOnly : "",
+        button.disabled ? s.disabled : "",
+      ].join(" ")}
+      onMouseEnter={(e) => onHover(buttonKey, e.currentTarget)}
+      onMouseLeave={() => onHover(null, null)}
+      onClick={() => (active ? (button.menu ? openMenu(button.menu) : clickContext(buttonKey)) : null)}
+    >
+      {button.icon && (
+        <span className={s.avatar}>
+          <ItemIcon icon={button.icon} animation={button.iconAnimation} />
+        </span>
+      )}
+      <div className={s.body}>
+        {hasTitle && (
+          <div className={s.name}>
+            <ReactMarkdown>{button.title || buttonKey}</ReactMarkdown>
+          </div>
+        )}
+        {button.description && (
+          <div className={s.sub}>
+            <ReactMarkdown>{button.description}</ReactMarkdown>
+          </div>
+        )}
+        {button.progress !== undefined && <Meter value={button.progress} />}
+      </div>
+      {showArrow && (
+        <span className={s.end}>
+          <Icon name="chevron-right" />
+        </span>
+      )}
+    </div>
   );
 };
 

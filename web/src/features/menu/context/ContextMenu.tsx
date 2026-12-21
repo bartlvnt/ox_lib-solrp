@@ -1,51 +1,27 @@
+// SolRP: the context menu as a dark glass card (design/mockups/menuk.html, "Helyi menü").
+// The logic and the NUI callbacks are ox_lib's; only the rendering changed.
 import { useNuiEvent } from "../../../hooks/useNuiEvent";
-import { Box, createStyles, Flex, Stack, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fadeClass, useOverflowFade } from "../../../solrp/useOverflowFade";
 import { ContextMenuPosition, ContextMenuProps } from "../../../typings";
 import ContextButton from "./components/ContextButton";
 import { fetchNui } from "../../../utils/fetchNui";
-import ReactMarkdown from "react-markdown";
 import HeaderButton from "./components/HeaderButton";
+import Details from "./components/Details";
 import ScaleFade from "../../../transitions/ScaleFade";
-import MarkdownComponents from "../../../config/MarkdownComponents";
+import { AccentTitle } from "../../../solrp/Title";
+import s from "../menu.module.css";
+
+const POSITION_CLASS: Record<ContextMenuPosition, string> = {
+  "top-left": s.topLeft,
+  "top-right": s.topRight,
+  "bottom-left": s.bottomLeft,
+  "bottom-right": s.bottomRight,
+};
 
 const openMenu = (id: string | undefined) => {
   fetchNui<ContextMenuProps>("openContext", { id: id, back: true });
 };
-
-const useStyles = createStyles((theme, params: { position?: ContextMenuPosition }) => ({
-  container: {
-    position: "absolute",
-    top: params.position === "bottom-left" || params.position === "bottom-right" ? undefined : "15%",
-    bottom: params.position === "bottom-left" || params.position === "bottom-right" ? "15%" : undefined,
-    left: params.position === "top-left" || params.position === "bottom-left" ? "25%" : undefined,
-    right: params.position === "top-left" || params.position === "bottom-left" ? undefined : "25%",
-    width: 320,
-  },
-  header: {
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 10,
-    gap: 6,
-  },
-  titleContainer: {
-    borderRadius: 4,
-    flex: "1 85%",
-    backgroundColor: theme.colors.dark[6],
-  },
-  titleText: {
-    color: theme.colors.dark[0],
-    padding: 6,
-    textAlign: "center",
-  },
-  buttonsContainer: {
-    maxHeight: 560,
-    overflowY: "scroll",
-  },
-  buttonsFlexWrapper: {
-    gap: 3,
-  },
-}));
 
 const ContextMenu: React.FC = () => {
   const [visible, setVisible] = useState(false);
@@ -53,7 +29,9 @@ const ContextMenu: React.FC = () => {
     title: "",
     options: { "": { description: "", metadata: [] } },
   });
-  const { classes } = useStyles({ position: contextMenu.position });
+  const [hover, setHover] = useState<{ key: string; top: number } | null>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const fade = useOverflowFade(rowsRef, [visible, contextMenu]);
 
   const closeContext = () => {
     if (contextMenu.canClose === false) return;
@@ -81,33 +59,45 @@ const ContextMenu: React.FC = () => {
       setVisible(false);
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
+    setHover(null);
     setContextMenu(data);
     setVisible(true);
   });
 
+  // ox_lib's default is the right side of the screen.
+  const position = contextMenu.position ?? "top-right";
+  const options = Object.entries(contextMenu.options);
+  const hovered = hover ? options.find(([key]) => key === hover.key)?.[1] : undefined;
+
   return (
-    <Box className={classes.container}>
+    <div className={POSITION_CLASS[position] ?? s.topRight}>
       <ScaleFade visible={visible}>
-        <Flex className={classes.header}>
-          {contextMenu.menu && (
-            <HeaderButton icon="chevron-left" iconSize={16} handleClick={() => openMenu(contextMenu.menu)} />
-          )}
-          <Box className={classes.titleContainer}>
-            <Text className={classes.titleText}>
-              <ReactMarkdown components={MarkdownComponents}>{contextMenu.title}</ReactMarkdown>
-            </Text>
-          </Box>
-          <HeaderButton icon="xmark" canClose={contextMenu.canClose} iconSize={18} handleClick={closeContext} />
-        </Flex>
-        <Box className={classes.buttonsContainer}>
-          <Stack className={classes.buttonsFlexWrapper}>
-            {Object.entries(contextMenu.options).map((option, index) => (
-              <ContextButton option={option} key={`context-item-${index}`} />
+        <div className={`${s.card} ${s.context}`}>
+          <div className={s.head}>
+            {contextMenu.menu && (
+              <HeaderButton icon="chevron-left" label="Vissza" handleClick={() => openMenu(contextMenu.menu)} />
+            )}
+            <AccentTitle text={contextMenu.title} className={s.title} />
+            <HeaderButton icon="close" label="Bezárás" canClose={contextMenu.canClose} handleClick={closeContext} />
+          </div>
+          <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onScroll={() => setHover(null)}>
+            {options.map((option, index) => (
+              <ContextButton
+                option={option}
+                key={`context-item-${index}`}
+                hovered={hover?.key === option[0]}
+                onHover={(key, element) =>
+                  setHover(key && element ? { key, top: element.offsetTop - element.parentElement!.scrollTop } : null)
+                }
+              />
             ))}
-          </Stack>
-        </Box>
+          </div>
+          {hovered && hover && (
+            <Details option={hovered} top={hover.top} side={position.endsWith("right") ? "left" : "right"} />
+          )}
+        </div>
       </ScaleFade>
-    </Box>
+    </div>
   );
 };
 

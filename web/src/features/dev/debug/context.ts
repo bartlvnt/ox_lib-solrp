@@ -1,81 +1,55 @@
 import { ContextMenuProps } from "../../../typings";
 import { debugData } from "../../../utils/debugData";
 
+// SolRP: the "Helyi menü" from design/mockups/menuk.html, plus the other option types ox_lib has.
 export const debugContext = () => {
   debugData<ContextMenuProps>([
     {
       action: "showContext",
       data: {
-        title: "Vehicle garage",
+        title: "Szerelő műhely",
         options: [
-          { title: "Empty button" },
           {
-            title: "Karin Kuruma",
-            image: "https://cdn.discordapp.com/attachments/1063098499027173461/1064276343585505330/screenshot.jpg",
+            title: "Jármű javítása",
+            description: "Motor és karosszéria",
+            icon: "wrench",
             arrow: true,
-            colorScheme: "blue",
             metadata: [
-              {
-                ["label"]: "Body",
-                ["value"]: "55%",
-                ["progress"]: 55,
-                colorScheme: "red",
-              },
-              {
-                ["label"]: "Engine",
-                ["value"]: "100%",
-                ["progress"]: 100,
-                colorScheme: "green",
-              },
-              {
-                ["label"]: "Oil",
-                ["progress"]: 11,
-              },
-              {
-                ["label"]: "Fuel",
-                ["progress"]: 87,
-              },
+              { label: "Karosszéria", value: "55%", progress: 55 },
+              { label: "Motor", value: "100%", progress: 100 },
+              { label: "Olaj", value: "11%", progress: 11 },
             ],
           },
+          { title: "Tuning", description: "Teljesítmény és kinézet", icon: "car", menu: "tuning" },
+          { title: "Számla kiállítása", description: "A legközelebbi játékosnak", icon: "invoice", arrow: true },
           {
-            title: "Example button",
-            description: "Example button description",
-            icon: "inbox",
-            image: "https://i.imgur.com/YAe7k17.jpeg",
-            metadata: [{ label: "Value 1", value: 300 }],
-            disabled: true,
+            title: "Raktár",
+            description: "Alkatrészek: 12 db",
+            icon: "box",
+            progress: 40,
+            metadata: { Fékbetét: "4 db", Olajszűrő: "6 db", Gumi: "2 db" },
           },
-          {
-            title: "Oil Level",
-            description: "Vehicle oil level",
-            progress: 30,
-            icon: "oil-can",
-            metadata: [{ label: "Remaining Oil", value: "30%" }],
-            arrow: true,
-          },
-          {
-            title: "Durability",
-            progress: 80,
-            icon: "car-side",
-            metadata: [{ label: "Durability", value: "80%" }],
-            colorScheme: "blue",
-          },
-          {
-            title: "Menu button",
-            icon: "bars",
-            menu: "other_example_menu",
-            arrow: false,
-            description: "Takes you to another menu",
-            metadata: ["It also has metadata support"],
-          },
-          {
-            title: "Event button",
-            description: "Open a menu and send event data",
-            icon: "check",
-            arrow: true,
-            event: "some_event",
-            args: { value1: 300, value2: "Other value" },
-          },
+          { title: "Szolgálat vége", description: "Kilépés a műszakból", icon: "lock" },
+          { title: "Bérszámfejtés", description: "Csak a tulajdonos érheti el", icon: "bank", disabled: true },
+          { title: "Nyitvatartás: 8–22", description: "Csak tájékoztatás", readOnly: true },
+        ],
+      },
+    },
+  ]);
+};
+
+// A submenu: it has a back button because it names its parent ("menu").
+export const debugContextSub = () => {
+  debugData<ContextMenuProps>([
+    {
+      action: "showContext",
+      data: {
+        title: "Tuning",
+        menu: "szerelo",
+        options: [
+          { title: "Motor", description: "3. fokozat · $12 000", icon: "wrench", arrow: true },
+          { title: "Fék", description: "2. fokozat · $6 500", icon: "car", arrow: true },
+          { title: "Fényezés", description: "Szín és fény", arrow: true },
         ],
       },
     },

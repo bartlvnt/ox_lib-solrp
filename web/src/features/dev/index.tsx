@@ -1,8 +1,8 @@
 import { ActionIcon, Button, Divider, Drawer, Stack, Tooltip } from "@mantine/core";
 import { debugAlert } from "./debug/alert";
-import { debugContext } from "./debug/context";
+import { debugContext, debugContextSub } from "./debug/context";
 import { debugInput } from "./debug/input";
-import { debugMenu } from "./debug/menu";
+import { debugMenu, debugMenuScrolled } from "./debug/menu";
 import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
 import { debugCircleProgressbar, debugProgressbar } from "./debug/progress";
 import { debugTextUI } from "./debug/textui";
@@ -15,6 +15,10 @@ import LibIcon from "../../components/LibIcon";
 const demos: Record<string, () => void> = {
   notify: debugCustomNotification,
   "notify-update": debugNotificationUpdate,
+  menu: debugMenu,
+  "menu-scrolled": debugMenuScrolled,
+  context: debugContext,
+  "context-sub": debugContextSub,
 };
 
 // StrictMode runs effects twice in development: the demo must fire only once per page load.
@@ -58,10 +62,13 @@ const Dev: React.FC = () => {
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugContext()}>
-            Open context menu
+            Helyi menü (context)
+          </Button>
+          <Button fullWidth onClick={() => debugContextSub()}>
+            Helyi menü: almenü
           </Button>
           <Button fullWidth onClick={() => debugMenu()}>
-            Open list menu
+            Listamenü
           </Button>
           <Button fullWidth onClick={() => debugRadial()}>
             Open radial menu

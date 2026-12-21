@@ -25,6 +25,19 @@ Ez az [overextended/ox_lib](https://github.com/overextended/ox_lib) módosított
 
 Az ox_lib mind a tíz felületi eleme (`src/App.tsx`) át van szabva. A próbapanel csak böngészőben jelenik meg.
 
+## Két stílus: SolRP és Lebegő
+
+A játékos választja a szerveren (`/stilus` vagy a „Hang” oldal, szn_sound); az ox_lib felülete azonnal követi (`src/solrp/design/theme/theme.ts`, a szerver repójából másolva). A Lebegő-szabályok a modulok végén vannak (`:global([data-theme="lebego"])`), a SolRP-kinézet változatlan.
+
+- **Menük** (lista, helyi menü): nincs kártya, lágy sötét köd mögöttük; nagybetűs sorok, a kiválasztott fehér, előtte rövid izzó narancs–pink vonal, a többi halványabb. Csúszka 5px, kerek; jelölő kerek.
+- **Párbeszédablak, beviteli ablak**: nincs kártya, középen sötét köd; nagy cím; a mezők csak egy vékony vonal a szöveg alatt; gombdoboz nincs: szöveg + gombjel (Enter / Esc), a fő művelet alatt narancs–pink vonal (veszélyes döntésnél piros).
+- **Értesítés**: jobb fent, a HUD értesítése alatt, panel nélkül.
+- **Haladásjelző, gombfelirat, ügyességi próba**: eddig is panel nélküliek; 5px kerek vonal, a stílus árnyéka.
+- **Kerek menü**: nincsenek cikkelyek; a lehetőségek körben lebegnek ködön, a kiválasztott mögött kör alakú izzás.
+- A kártya és a mezők kinézete CSS-változókból jön (`src/solrp/base.css`, `--solrp-modal-*`, `--solrp-field-*`), mert a Mantine inline stílust ad.
+- A stílust a `resource/interface/client/solrp_style.lua` adja át a lapnak (a szn_sound `style_bridge.lua`-jának másolata; az ox_lib minden más előtt indul, ezért nem `@szn_sound/...` behúzás).
+- Böngészőben: `?demo=menu&theme=lebego` (és `context`, `alert`, `input`, `notify`, `radial` …).
+
 ## Fejlesztés böngészőben (Mac)
 
 ```sh
@@ -53,11 +66,12 @@ A háttérkép (`web/dev/preview.jpg`) csak helyben van, nem kerül a repóba é
 
 ## Telepítés a szerverre
 
-A Lua a gyári kiadásé, csak a felületet cseréljük.
+A Lua a gyári kiadásé (egyetlen saját fájl kerül mellé: `resource/interface/client/solrp_style.lua`), a felületet cseréljük.
 
 1. A szerveren a hivatalos `ox_lib` v3.43.2 kiadás fut (a GitHub-kiadás `ox_lib.zip` fájlja).
 2. Build: `cd web && npx pnpm@9 install --frozen-lockfile && npx pnpm@9 run build`. Az eredmény a `web/build/` mappában lesz.
 3. A szerveren az `ox_lib/dist/web/` tartalmát cseréld le a `web/build/` tartalmára (Windowson: `robocopy web\build <ox_lib>\dist\web /MIR`).
+   A `resource/interface/client/solrp_style.lua` fájlt másold a szerver `ox_lib/resource/interface/client/` mappájába (a gyári manifest magától betölti).
 4. A `server.cfg`-be: `setr ox:locale "hu"` (magyar gombfeliratok).
 5. A teljes szerver újraindítása. Ha nem jó, a hivatalos zip `dist/web/` mappája visszaállítja a gyári felületet.
 

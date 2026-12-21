@@ -84,3 +84,10 @@
   to { stroke-dashoffset: 0; }
 }
 .ringPct { font-size: var(--text-xl); }
+
+/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the same, with a round 5 px line ===== */
+:global([data-theme="lebego"]) .title,
+:global([data-theme="lebego"]) .pct { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .line { height: var(--leb-bar); border-radius: var(--leb-bar); background: var(--leb-track); }
+:global([data-theme="lebego"]) .fill { border-radius: var(--leb-bar); }
+:global([data-theme="lebego"]) .ringFill { filter: var(--leb-icon-shadow); }

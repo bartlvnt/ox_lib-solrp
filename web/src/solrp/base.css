@@ -1,5 +1,35 @@
 /* SolRP base styles on top of ox_lib's own index.css.
  * Sizes are written in mockup pixels: calc(N * var(--mpx)) (see design/DESIGN.md). */
+/* The dialog card and the form fields (solrp/modal.ts, solrp/fields.ts) read these, so the
+ * "Lebegő" style (below) can take the card and the tiles away. */
+:root {
+  --solrp-modal-veil: var(--menu-veil-light);
+  --solrp-modal-bg: var(--sheen-card), var(--color-card);
+  --solrp-modal-radius: var(--radius-l);
+  --solrp-modal-shadow: var(--shadow-card);
+  --solrp-modal-text-shadow: none;
+  --solrp-field-radius: var(--radius-m);
+  --solrp-field-bg: var(--color-tile);
+  --solrp-field-line: inset 0 0 0 1px var(--color-selected);
+  --solrp-field-focus: inset 0 0 0 1.5px var(--color-text);
+  --solrp-field-invalid: inset 0 0 0 1.5px var(--color-danger);
+}
+
+/* "Lebegő" (rp-szerver design/DESIGN.md 8.): no card, the dialog floats over a dark fog in the
+ * middle; fields are a thin line under the text. */
+[data-theme="lebego"] {
+  --solrp-modal-veil: var(--leb-fog-moment);
+  --solrp-modal-bg: var(--leb-sheet);
+  --solrp-modal-radius: var(--radius-m);
+  --solrp-modal-shadow: none;
+  --solrp-modal-text-shadow: var(--leb-shadow);
+  --solrp-field-radius: 0;
+  --solrp-field-bg: transparent;
+  --solrp-field-line: inset 0 calc(-1 * var(--lpx)) 0 var(--leb-hair);
+  --solrp-field-focus: inset 0 calc(-2 * var(--lpx)) 0 var(--color-text);
+  --solrp-field-invalid: inset 0 calc(-2 * var(--lpx)) 0 var(--color-danger);
+}
+
 body {
   font-family: var(--font-ui);
   font-size: var(--text-md);

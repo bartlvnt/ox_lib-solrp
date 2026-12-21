@@ -88,3 +88,31 @@
 .warning {
   color: var(--color-warn);
 }
+
+/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): top right, no plate ===== */
+/* Under the HUD's own notices (szn_hud), so the two never cover each other. */
+:global([data-theme="lebego"]) .stage {
+  left: auto;
+  right: calc(52 * var(--lpx));
+  top: calc(236 * var(--lpx));
+  transform: none;
+}
+:global([data-theme="lebego"]) .plate {
+  align-items: flex-start;
+  gap: calc(10 * var(--lpx));
+  max-width: calc(420 * var(--lpx));
+  padding: var(--leb-sheet-pad);
+  border-radius: var(--radius-s);
+  background: var(--leb-sheet);
+  box-shadow: none;
+  text-shadow: var(--leb-shadow);
+  transform-origin: right center;
+}
+:global([data-theme="lebego"]) .plate:not(.leaving) { animation-name: lebEnter; }
+:global([data-theme="lebego"]) .leaving { animation-name: lebLeave; }
+@keyframes lebEnter { from { opacity: 0; transform: translateX(calc(16 * var(--lpx))); } }
+@keyframes lebLeave { to { opacity: 0; transform: translateX(calc(16 * var(--lpx))); } }
+:global([data-theme="lebego"]) .icon { margin-top: calc(2 * var(--lpx)); color: var(--color-text); filter: var(--leb-icon-shadow); }
+:global([data-theme="lebego"]) .title { font-size: calc(10 * var(--lpx)); letter-spacing: 0.18em; color: var(--color-text-muted); }
+:global([data-theme="lebego"]) .message { font-size: calc(13 * var(--lpx)); font-weight: 700; }
+:global([data-theme="lebego"]) .value { margin-left: calc(14 * var(--lpx)); align-self: center; font-size: calc(24 * var(--lpx)); }

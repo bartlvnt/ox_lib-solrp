@@ -230,3 +230,81 @@
   padding: 0;
   list-style-position: inside;
 }
+
+/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): a floating list, no card ===== */
+/* A soft dark fog behind it (part of the element, fading out at its edges), uppercase rows; the
+ * selected row white with a short glowing orange-pink line before it, the others dimmer. */
+:global([data-theme="lebego"]) .card {
+  padding: calc(34 * var(--lpx)) calc(44 * var(--lpx));
+  margin: calc(-34 * var(--lpx)) calc(-44 * var(--lpx));
+  background: var(--leb-fog-spot);
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: var(--leb-shadow);
+}
+:global([data-theme="lebego"][data-backdrop]) .card {
+  background: var(--leb-sheet);
+  border-radius: var(--radius-m);
+}
+:global([data-theme="lebego"]) .title {
+  font-size: calc(30 * var(--lpx));
+  letter-spacing: 0.02em;
+  text-shadow: var(--leb-shadow-strong);
+}
+:global([data-theme="lebego"]) .headButton:hover { background: none; }
+:global([data-theme="lebego"]) .row {
+  margin-top: calc(4 * var(--lpx));
+  padding: calc(6 * var(--lpx)) 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--leb-dim);
+  transition: color var(--dur-fast) var(--ease);
+}
+:global([data-theme="lebego"]) .row::before {
+  content: "";
+  flex: none;
+  width: var(--leb-mark);
+  height: var(--leb-line);
+  border-radius: var(--leb-line);
+  background: var(--gradient-accent);
+  box-shadow: var(--leb-line-glow);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transform-origin: left center;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+:global([data-theme="lebego"]) .row.on { background: none; box-shadow: none; color: var(--color-text); }
+:global([data-theme="lebego"]) .row.on::before { opacity: 1; transform: none; }
+:global([data-theme="lebego"]) .name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(17 * var(--lpx));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+:global([data-theme="lebego"]) .sub { font-size: calc(12 * var(--lpx)); color: var(--color-text-muted); }
+:global([data-theme="lebego"]) .icon { color: inherit; filter: var(--leb-icon-shadow); }
+:global([data-theme="lebego"]) .avatar {
+  width: calc(36 * var(--lpx));
+  height: calc(36 * var(--lpx));
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor;
+  color: inherit;
+}
+:global([data-theme="lebego"]) .on .avatar { background: none; box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) var(--color-text); }
+:global([data-theme="lebego"]) .meter { height: var(--leb-bar); border-radius: var(--leb-bar); background: var(--leb-track); }
+:global([data-theme="lebego"]) .meter i { border-radius: var(--leb-bar); }
+:global([data-theme="lebego"]) .check {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor;
+}
+:global([data-theme="lebego"]) .check.checked { background: var(--color-text); box-shadow: none; }
+:global([data-theme="lebego"]) .hints { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .details {
+  padding: calc(24 * var(--lpx)) calc(30 * var(--lpx));
+  background: var(--leb-fog-spot);
+  box-shadow: none;
+  text-shadow: var(--leb-shadow);
+}

@@ -12,18 +12,19 @@ const field = {
   paddingTop: 0,
   paddingBottom: 0,
   border: 0,
-  borderRadius: "var(--radius-m)",
-  background: "var(--color-tile)",
-  boxShadow: "inset 0 0 0 1px var(--color-selected)",
+  // Variables (solrp/base.css): the "Lebegő" style draws a thin underline instead of a tile.
+  borderRadius: "var(--solrp-field-radius)",
+  background: "var(--solrp-field-bg)",
+  boxShadow: "var(--solrp-field-line)",
   color: "var(--color-text)",
   fontFamily: "var(--font-ui)",
   fontSize: "var(--text-md)",
   fontWeight: 600,
   transition: "box-shadow var(--dur-fast) var(--ease)",
   "&::placeholder": { color: "var(--color-text-muted)", fontWeight: 500 },
-  "&:focus, &:focus-within": { boxShadow: "inset 0 0 0 1.5px var(--color-text)", outline: "none" },
-  "&[data-invalid]": { boxShadow: "inset 0 0 0 1.5px var(--color-danger)", color: "var(--color-text)" },
-  "&:disabled, &[data-disabled]": { opacity: 0.5, background: "var(--color-tile)", color: "var(--color-text)" },
+  "&:focus, &:focus-within": { boxShadow: "var(--solrp-field-focus)", outline: "none" },
+  "&[data-invalid]": { boxShadow: "var(--solrp-field-invalid)", color: "var(--color-text)" },
+  "&:disabled, &[data-disabled]": { opacity: 0.5, background: "var(--solrp-field-bg)", color: "var(--color-text)" },
 };
 
 const label = {

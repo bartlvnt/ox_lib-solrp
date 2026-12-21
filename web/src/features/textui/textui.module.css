@@ -21,3 +21,6 @@
 .secondary { opacity: 0.6; }
 .secondary .label { font-size: var(--text-lg); }
 .secondary :global(.key) { min-width: calc(20 * var(--mpx)); height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }
+
+/* Lebegő: the same key cap and word; the style's text shadow. */
+:global([data-theme="lebego"]) .label { letter-spacing: 0.12em; text-shadow: var(--leb-shadow); }

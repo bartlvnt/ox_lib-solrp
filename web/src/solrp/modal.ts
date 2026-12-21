@@ -9,12 +9,14 @@ const WIDTH: Record<string, number> = { xs: 360, sm: 380, md: 440, lg: 560, xl: 
 export const modalWidth = (size?: string) => mpx(WIDTH[size ?? "sm"] ?? WIDTH.sm);
 
 export const modalStyles: ModalProps["styles"] = {
-  overlay: { background: "var(--menu-veil-light) !important", opacity: "1 !important" },
+  // The values are variables (solrp/base.css) so the "Lebegő" style can take the card away.
+  overlay: { background: "var(--solrp-modal-veil) !important", opacity: "1 !important" },
   modal: {
     padding: `${mpx(22)} !important`,
-    background: "var(--sheen-card), var(--color-card)",
-    borderRadius: "var(--radius-l)",
-    boxShadow: "var(--shadow-card)",
+    background: "var(--solrp-modal-bg)",
+    borderRadius: "var(--solrp-modal-radius)",
+    boxShadow: "var(--solrp-modal-shadow)",
+    textShadow: "var(--solrp-modal-text-shadow)",
     color: "var(--color-text)",
     fontFamily: "var(--font-ui)",
   },

@@ -35,6 +35,9 @@ const imported = [...readFileSync(path.join(source, "tokens.css"), "utf8").match
 for (const brand of imported) {
   copyFileSync(path.join(source, "brands", brand), path.join(target, "brands", brand));
 }
+// The player's interface style (SolRP / Lebegő): design/theme/theme.ts.
+mkdirSync(path.join(target, "theme"), { recursive: true });
+copyFileSync(path.join(source, "theme/theme.ts"), path.join(target, "theme/theme.ts"));
 for (const font of fonts) copyFileSync(path.join(source, "fonts", font), path.join(target, "fonts", font));
 // The fonts are inlined into the built CSS; the licenses go next to the build's own fonts.
 for (const license of ["OFL-Manrope.txt", "OFL-Barlow.txt"]) {

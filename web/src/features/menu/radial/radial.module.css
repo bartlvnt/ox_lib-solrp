@@ -93,3 +93,38 @@
 }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
 .smallKey { height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }
+
+/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): no segments, the choices float in a ring ===== */
+/* A dark fog behind the wheel; the choice under the mouse white with a round orange-pink glow
+ * behind its icon, the others dimmer. */
+:global([data-theme="lebego"]) .box::before {
+  content: "";
+  position: absolute;
+  inset: calc(-60 * var(--lpx));
+  background: var(--leb-fog-spot);
+  border-radius: 50%;
+}
+:global([data-theme="lebego"]) .segment,
+:global([data-theme="lebego"]) .hub { fill: transparent; stroke: transparent; }
+:global([data-theme="lebego"]) .glow { display: none; }
+:global([data-theme="lebego"]) .label { color: var(--leb-dim); text-shadow: var(--leb-shadow); font-weight: 800; }
+:global([data-theme="lebego"]) .label.on { color: var(--color-text); }
+:global([data-theme="lebego"]) .label::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  z-index: -1;
+  width: calc(74 * var(--lpx));
+  height: calc(74 * var(--lpx));
+  border-radius: 50%;
+  background: var(--leb-halo);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+:global([data-theme="lebego"]) .label.on::before { opacity: 1; transform: translate(-50%, -50%); }
+:global([data-theme="lebego"]) .icon { filter: var(--leb-icon-shadow); }
+:global([data-theme="lebego"]) .hubTitle { text-shadow: var(--leb-shadow-strong); }
+:global([data-theme="lebego"]) .hubSub,
+:global([data-theme="lebego"]) .hints { text-shadow: var(--leb-shadow); }

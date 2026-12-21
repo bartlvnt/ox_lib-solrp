@@ -35,3 +35,13 @@
   text-shadow: var(--shadow-text);
   white-space: nowrap;
 }
+
+/* Lebegő: the same ring; a dark fog behind it, the style's text shadow. */
+:global([data-theme="lebego"]) .wrap::before {
+  content: "";
+  position: absolute;
+  inset: calc(-80 * var(--lpx));
+  z-index: -1;
+  background: var(--leb-fog-spot);
+}
+:global([data-theme="lebego"]) .hint { text-shadow: var(--leb-shadow); }

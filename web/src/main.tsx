@@ -4,6 +4,7 @@ import "./index.css";
 import "./solrp/design/tokens.css";
 import "./solrp/base.css";
 import App from "./App";
+import { bindRoot } from "./solrp/design/theme/theme";
 import { fas } from "@fortawesome/free-solid-svg-icons";
 import { far } from "@fortawesome/free-regular-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
@@ -14,6 +15,9 @@ import ConfigProvider from "./providers/ConfigProvider";
 import ErrorBoundary from "./providers/errorBoundary";
 
 library.add(fas, far, fab);
+
+// SolRP: the player's interface style (SolRP / Lebegő) and comfort options on <html>.
+bindRoot();
 
 if (isEnvBrowser()) {
   const root = document.getElementById("root");

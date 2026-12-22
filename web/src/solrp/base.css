@@ -10,6 +10,7 @@
   --solrp-modal-text-shadow: none;
   --solrp-field-label: var(--color-text-soft);
   --solrp-field-radius: var(--radius-m);
+  --solrp-chip-bg: var(--color-chip);
   --solrp-field-bg: var(--color-tile);
   --solrp-field-line: inset 0 0 0 1px var(--color-selected);
   --solrp-field-focus: inset 0 0 0 1.5px var(--color-text);
@@ -26,6 +27,7 @@
   --solrp-modal-text-shadow: var(--leb-shadow);
   --solrp-field-label: var(--leb-soft);
   --solrp-field-radius: 0;
+  --solrp-chip-bg: var(--color-track-dark);
   --solrp-field-bg: transparent;
   --solrp-field-line: inset 0 -1px 0 var(--leb-hair), var(--shadow-hair);
   --solrp-field-focus: inset 0 calc(-2 * var(--lpx)) 0 var(--color-text);

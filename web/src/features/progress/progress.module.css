@@ -14,9 +14,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--weight-title);
   font-size: var(--text-xl);
-  line-height: 0.95;
+  line-height: var(--leading-title);
   text-transform: uppercase;
   color: var(--color-text);
   text-shadow: var(--shadow-text);
@@ -31,7 +31,7 @@
   color: var(--color-text);
   text-shadow: var(--shadow-text);
 }
-.pct small { margin-left: calc(1 * var(--mpx)); font-size: var(--text-md); opacity: 0.6; }
+.pct small { margin-left: calc(1 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); opacity: 0.75; }
 
 .line {
   position: relative;
@@ -87,7 +87,7 @@
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the same, with a round 5 px line ===== */
 :global([data-theme="lebego"]) .title,
-:global([data-theme="lebego"]) .pct { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .pct { text-shadow: var(--leb-shadow-hud); }
 :global([data-theme="lebego"]) .line { height: var(--leb-bar); border-radius: var(--leb-bar); background: var(--leb-track); }
 :global([data-theme="lebego"]) .fill { border-radius: var(--leb-bar); }
 :global([data-theme="lebego"]) .ringFill { filter: var(--leb-icon-shadow); }

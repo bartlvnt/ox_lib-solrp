@@ -34,7 +34,21 @@ const label = {
   fontSize: "var(--text-label)",
   letterSpacing: "var(--tracking-label)",
   textTransform: "uppercase" as const,
-  color: "var(--color-text-muted)",
+  color: "var(--solrp-field-label)",
+};
+
+// An error is never only red: a warning sign before the words (rp-szerver design/DESIGN.md 10.).
+const SIGN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat`;
+const alertSign = {
+  content: '""',
+  display: "inline-block",
+  width: "1em",
+  height: "1em",
+  marginRight: "0.35em",
+  verticalAlign: "-0.12em",
+  background: "var(--color-danger)",
+  mask: SIGN,
+  WebkitMask: SIGN,
 };
 
 // Drop-downs (select options, date picker, color picker) are small glass cards.
@@ -87,9 +101,9 @@ export const fieldComponents: MantineThemeOverride["components"] = {
   InputWrapper: {
     styles: () => ({
       label,
-      required: { color: "var(--color-danger)" },
-      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: mpx(11.5), color: "var(--color-text-muted)" },
-      error: { marginTop: mpx(4), fontSize: mpx(11.5), color: "var(--color-danger)" },
+      required: { color: "var(--solrp-field-label)" },
+      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: mpx(12.7), color: "var(--solrp-field-label)" },
+      error: { marginTop: mpx(4), fontSize: mpx(12.7), color: "var(--color-text)", "&::before": alertSign },
     }),
   },
   PasswordInput: {
@@ -165,7 +179,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
         fontWeight: 800,
       },
       mark: { display: "none" },
-      markLabel: { marginTop: mpx(6), fontSize: mpx(11.5), color: "var(--color-text-muted)" },
+      markLabel: { marginTop: mpx(6), fontSize: mpx(12.7), color: "var(--color-text-muted)" },
     }),
   },
   ColorInput: { styles: () => ({ dropdown }) },

@@ -3,9 +3,9 @@
 .title {
   display: block;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--weight-title);
   font-size: calc(24 * var(--mpx));
-  line-height: 0.95;
+  line-height: var(--leading-title);
   text-transform: uppercase;
   color: var(--color-text);
 }
@@ -46,25 +46,28 @@
   text-transform: uppercase;
   color: var(--color-text);
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease), filter var(--dur-fast) var(--ease);
 }
-.button:active { transform: scale(0.98); }
-.button:disabled { opacity: 0.4; cursor: default; transform: none; }
-/* The one main button of the screen. */
+.button:not(:disabled):hover { filter: brightness(1.07); }
+.button:not(:disabled):active { transform: scale(0.97); }
+/* The one main button of the screen: the only place of the accent gradient (DESIGN.md 10.). */
 .primary {
   background: var(--gradient-accent);
-  box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--color-on-accent);
 }
 .ghost {
   background: var(--color-button-ghost);
   box-shadow: inset 0 0 0 1px var(--color-glass-line);
 }
-/* An irreversible decision (kirúgás, eladás, törlés): red outlined, never the gradient. */
+/* An irreversible decision (kirúgás, eladás, törlés): red outlined with a warning sign, never filled. */
 .danger {
   background: var(--color-button-ghost);
   color: var(--color-danger);
-  box-shadow: inset 0 0 0 1px var(--color-danger);
+  box-shadow: inset 0 0 0 1.5px var(--color-danger);
 }
+.button svg { width: calc(16 * var(--mpx)); height: calc(16 * var(--mpx)); margin-right: calc(7 * var(--mpx)); }
+/* Cannot be pressed now: grey. */
+.button:disabled { background: var(--color-disabled); box-shadow: none; color: var(--color-on-disabled); cursor: default; }
 
 .hints {
   display: flex;
@@ -79,11 +82,11 @@
   color: var(--color-text-muted);
 }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }
+.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the dialog floats over the centred fog ===== */
-/* No card (solrp/base.css takes it away), a big uppercase title, buttons without boxes: the key
- * cap and the word, the main action underlined with the gradient. */
+/* No card (solrp/base.css takes it away), a big uppercase title. The main action is a filled button in
+ * the accent gradient with a dark key cap; the other one is only the word and its key cap. */
 :global([data-theme="lebego"]) .title {
   font-size: calc(40 * var(--lpx));
   letter-spacing: 0.01em;
@@ -92,58 +95,51 @@
 :global([data-theme="lebego"]) .content { color: var(--color-text); text-shadow: var(--leb-shadow); }
 :global([data-theme="lebego"]) .content th,
 :global([data-theme="lebego"]) .content td { border-bottom-color: var(--leb-hair); }
-:global([data-theme="lebego"]) .buttons { justify-content: flex-end; gap: calc(28 * var(--lpx)); margin-top: calc(26 * var(--lpx)); }
+:global([data-theme="lebego"]) .buttons { align-items: center; justify-content: flex-end; gap: calc(28 * var(--lpx)); margin-top: calc(26 * var(--lpx)); }
 :global([data-theme="lebego"]) .button {
-  position: relative;
   flex: none;
-  gap: calc(8 * var(--lpx));
-  height: auto;
-  padding: 0 0 calc(7 * var(--lpx));
+  height: calc(46 * var(--lpx));
+  padding: 0;
   background: none;
-  border-radius: 0;
   box-shadow: none;
-  font-size: calc(17 * var(--lpx));
-  letter-spacing: 0.14em;
+  color: var(--leb-soft);
+  font-size: calc(18 * var(--lpx));
   text-shadow: var(--leb-shadow);
-  opacity: 0.75;
 }
-:global([data-theme="lebego"]) .button:active { transform: none; }
-:global([data-theme="lebego"]) .button:hover,
-:global([data-theme="lebego"]) .primary { opacity: 1; }
-:global([data-theme="lebego"]) .primary::after,
-:global([data-theme="lebego"]) .danger::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--leb-line);
-  border-radius: var(--leb-line);
+:global([data-theme="lebego"]) .button:not(:disabled):hover { color: var(--color-text); }
+:global([data-theme="lebego"]) .primary,
+:global([data-theme="lebego"]) .primary:not(:disabled):hover {
+  padding: 0 calc(12 * var(--lpx)) 0 calc(18 * var(--lpx));
   background: var(--gradient-accent);
-  box-shadow: var(--leb-line-glow);
+  color: var(--color-on-accent);
+  text-shadow: none;
 }
-:global([data-theme="lebego"]) .danger { color: var(--color-danger); opacity: 1; }
-:global([data-theme="lebego"]) .danger::after { background: var(--color-danger); box-shadow: none; }
+:global([data-theme="lebego"]) .danger,
+:global([data-theme="lebego"]) .danger:not(:disabled):hover {
+  padding: 0 calc(12 * var(--lpx)) 0 calc(18 * var(--lpx));
+  background: var(--shade-alone);
+  box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) var(--color-danger);
+  color: var(--color-danger-on-world);
+}
 /* The key caps come with the buttons (rule 6): Enter for the main one, Esc for the other. */
 :global([data-theme="lebego"]) .button::before {
   order: 2;
   display: inline-grid;
   place-items: center;
-  min-width: calc(22 * var(--lpx));
-  height: calc(22 * var(--lpx));
-  padding: 0 calc(5 * var(--lpx));
+  min-width: calc(30 * var(--lpx));
+  height: calc(28 * var(--lpx));
+  margin-left: calc(12 * var(--lpx));
+  padding: 0 calc(7 * var(--lpx));
   box-sizing: border-box;
-  border-radius: calc(6 * var(--lpx));
-  font-size: calc(11 * var(--lpx));
-  letter-spacing: 0;
+  border-radius: calc(4 * var(--lpx));
+  font-size: calc(16.8 * var(--lpx));
+  letter-spacing: 0.02em;
   text-shadow: none;
+  background: var(--color-ink);
+  color: var(--color-text);
 }
 :global([data-theme="lebego"]) .primary::before,
-:global([data-theme="lebego"]) .danger::before { content: "Enter"; background: var(--color-text); color: var(--color-ink); }
-:global([data-theme="lebego"]) .ghost::before {
-  content: "Esc";
-  background: var(--leb-key-off);
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 calc(1 * var(--lpx)) var(--leb-key-dim);
-}
+:global([data-theme="lebego"]) .danger::before { content: "Enter"; }
+:global([data-theme="lebego"]) .ghost::before { content: "Esc"; box-shadow: inset 0 0 0 1px var(--leb-hair); }
+:global([data-theme="lebego"]) .button:disabled { color: var(--color-on-disabled); background: none; }
 :global([data-theme="lebego"]) .hints { display: none; }

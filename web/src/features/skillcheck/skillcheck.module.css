@@ -44,4 +44,4 @@
   z-index: -1;
   background: var(--leb-fog-spot);
 }
-:global([data-theme="lebego"]) .hint { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .hint { text-shadow: var(--leb-shadow-hud); }

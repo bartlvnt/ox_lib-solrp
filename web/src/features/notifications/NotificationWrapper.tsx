@@ -73,7 +73,7 @@ const Notifications: React.FC = () => {
   if (!current) return null;
 
   const toneClass = current.tone === "info" ? "" : s[current.tone];
-  const valueClass = current.value?.startsWith("+") ? s.success : current.tone === "error" ? s.error : "";
+  const valueClass = current.value?.startsWith("+") && current.value.includes("$") ? s.cash : current.tone === "error" ? s.error : "";
 
   return (
     <div className={s.stage}>

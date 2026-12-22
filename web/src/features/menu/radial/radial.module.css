@@ -1,5 +1,5 @@
 /* SolRP radial menu (design/mockups/interakciok.html "Kerek menü"): glass card segments
- * around a hub; the segment under the mouse takes the accent gradient. Sizes in mockup px;
+ * around a hub; the segment under the mouse is white with dark text. Sizes in mockup px;
  * the SVG draws in a 360 x 360 box. */
 .wrapper {
   position: absolute;
@@ -20,10 +20,9 @@
   vector-effect: non-scaling-stroke;
   cursor: pointer;
 }
-/* The gradient sits in an HTML layer clipped to the selected segment (SVG fills cannot use the
- * --gradient-accent token); its parent carries the glow, which a clipped element would cut. */
-.glow { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 calc(8 * var(--mpx)) calc(22 * var(--mpx)) rgba(255, 61, 139, 0.45)); }
-.fill { position: absolute; background: var(--gradient-accent); }
+/* The selected segment: a white layer clipped to its shape. */
+.glow { position: absolute; inset: 0; pointer-events: none; }
+.fill { position: absolute; background: var(--color-text); }
 
 .hub { fill: var(--color-card); stroke: var(--color-card-line); vector-effect: non-scaling-stroke; cursor: pointer; }
 
@@ -38,14 +37,14 @@
   pointer-events: none;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: calc(12 * var(--mpx));
+  font-size: calc(13.4 * var(--mpx));
   line-height: 1.1;
   letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
   color: var(--color-text-soft);
 }
-.label.on { color: var(--color-text); }
+.label.on { color: var(--color-ink); }
 .label span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .icon { width: calc(20 * var(--mpx)); height: calc(20 * var(--mpx)); font-size: calc(18 * var(--mpx)); object-fit: contain; }
 
@@ -64,9 +63,9 @@
 }
 .hubTitle {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--weight-title);
   font-size: calc(20 * var(--mpx));
-  line-height: 0.95;
+  line-height: var(--leading-title);
   text-transform: uppercase;
   color: var(--color-text);
   overflow-wrap: anywhere;
@@ -92,20 +91,22 @@
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-text-soft);
   text-shadow: var(--shadow-text);
 }
+/* Under the wheel, straight on the game: a small plate of its own. */
+.hint { padding: calc(4 * var(--mpx)) calc(10 * var(--mpx)); border-radius: var(--radius-s); background: var(--color-card); }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }
+.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): no segments, the choices float in a ring ===== */
-/* A dark fog behind the wheel; the choice under the mouse white with a round orange-pink glow
- * behind its icon, the others dimmer. */
+/* A dark fog behind the wheel; the choice under the mouse white with a faint light
+ * behind its icon. */
 :global([data-theme="lebego"]) .box::before {
   content: "";
   position: absolute;
-  inset: calc(-140 * var(--lpx));
-  background: var(--leb-fog-center);
+  inset: calc(-200 * var(--lpx));
+  background: radial-gradient(closest-side, var(--shade-alone) 72%, rgba(8, 6, 12, calc(0.32 * var(--shade))) 84%, rgba(8, 6, 12, calc(0.09 * var(--shade))) 94%, transparent);
   border-radius: 50%;
 }
 :global([data-theme="lebego"]) .segment,
@@ -129,6 +130,9 @@
 }
 :global([data-theme="lebego"]) .label.on::before { opacity: 1; transform: translate(-50%, -50%); }
 :global([data-theme="lebego"]) .icon { filter: var(--leb-icon-shadow); }
+/* Its icon dark on a white disc: the chosen one is clear without a color. */
+:global([data-theme="lebego"]) .label.on .icon { box-sizing: content-box; padding: calc(9 * var(--lpx)); margin: calc(-9 * var(--lpx)); border-radius: 50%; background: var(--color-text); color: var(--color-ink); filter: none; }
 :global([data-theme="lebego"]) .hubTitle { text-shadow: var(--leb-shadow-strong); }
 :global([data-theme="lebego"]) .hubSub,
-:global([data-theme="lebego"]) .hints { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .hints { position: relative; color: var(--leb-soft); text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .hint { padding: 0; background: none; }

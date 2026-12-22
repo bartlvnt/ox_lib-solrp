@@ -29,9 +29,9 @@
   flex: 1;
   min-width: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--weight-title);
   font-size: var(--text-xl);
-  line-height: 0.95;
+  line-height: var(--leading-title);
   text-transform: uppercase;
 }
 .headButton {
@@ -91,8 +91,8 @@
 .name p, .sub p, .name li, .sub li { margin: 0; }
 .sub {
   margin-top: calc(2 * var(--mpx));
-  font-size: calc(11.5 * var(--mpx));
-  color: var(--color-text-muted);
+  font-size: calc(12.7 * var(--mpx));
+  color: var(--color-text-soft);
   overflow-wrap: anywhere;
 }
 .end {
@@ -130,7 +130,7 @@
   background: var(--color-selected);
   color: var(--color-text);
 }
-.on .avatar { background: var(--gradient-accent); }
+.on .avatar { background: var(--color-text); color: var(--color-ink); }
 .avatar svg, .avatar img { width: calc(18 * var(--mpx)); height: calc(18 * var(--mpx)); object-fit: contain; }
 
 /* Progress inside a row: the HUD's line meter, red below 25 %. */
@@ -177,7 +177,7 @@
   color: var(--color-text-muted);
 }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(11 * var(--mpx)); }
+.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 .more {
   display: flex;
@@ -203,7 +203,7 @@
   margin-bottom: calc(10 * var(--mpx));
   border-radius: var(--radius-m);
 }
-.detail { font-size: calc(12.5 * var(--mpx)); }
+.detail { font-size: calc(12.7 * var(--mpx)); }
 .detail + .detail { margin-top: calc(8 * var(--mpx)); }
 .detailRow { display: flex; justify-content: space-between; gap: calc(12 * var(--mpx)); }
 .detailLabel { color: var(--color-text-muted); }
@@ -232,23 +232,14 @@
 }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): a floating list, no card ===== */
-/* A soft dark fog behind it (part of the element, fading out at its edges), uppercase rows; the
- * selected row white with a short glowing orange-pink line before it, the others dimmer. */
+/* A soft dark layer behind it, uppercase rows; the selected row white with a short white line before
+ * it. The game around it stays bright, so the layer alone is as strong as a big menu's two. */
 :global([data-theme="lebego"]) .card {
   isolation: isolate;
-  background: var(--leb-sheet);
+  background: linear-gradient(var(--leb-sheet), var(--leb-sheet)), var(--shade-alone);
   border-radius: var(--radius-m);
-  box-shadow: none;
+  box-shadow: var(--shade-reach) var(--shade-alone);
   text-shadow: var(--leb-shadow);
-}
-/* The fog reaches well past the text (no negative margins: they moved the whole page). */
-:global([data-theme="lebego"]) .card::before {
-  content: "";
-  position: absolute;
-  inset: calc(-150 * var(--lpx)) calc(-260 * var(--lpx));
-  z-index: -1;
-  background: var(--leb-fog-center);
-  pointer-events: none;
 }
 :global([data-theme="lebego"]) .title {
   font-size: calc(30 * var(--lpx));
@@ -271,7 +262,7 @@
   width: var(--leb-mark);
   height: var(--leb-line);
   border-radius: var(--leb-line);
-  background: var(--gradient-accent);
+  background: var(--color-text);
   box-shadow: var(--leb-line-glow);
   opacity: 0;
   transform: scaleX(0.3);
@@ -282,12 +273,12 @@
 :global([data-theme="lebego"]) .row.on::before { opacity: 1; transform: none; }
 :global([data-theme="lebego"]) .name {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--weight-title);
   font-size: calc(17 * var(--lpx));
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-:global([data-theme="lebego"]) .sub { font-size: calc(12 * var(--lpx)); color: var(--color-text-muted); }
+:global([data-theme="lebego"]) .sub { font-size: calc(15.9 * var(--lpx)); color: var(--leb-soft); }
 :global([data-theme="lebego"]) .icon { color: inherit; filter: var(--leb-icon-shadow); }
 :global([data-theme="lebego"]) .avatar {
   width: calc(36 * var(--lpx));
@@ -305,10 +296,11 @@
   box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor;
 }
 :global([data-theme="lebego"]) .check.checked { background: var(--color-text); box-shadow: none; }
-:global([data-theme="lebego"]) .hints { text-shadow: var(--leb-shadow); }
+:global([data-theme="lebego"]) .hints,
+:global([data-theme="lebego"]) .end { color: var(--leb-soft); text-shadow: var(--leb-shadow); }
 :global([data-theme="lebego"]) .details {
   padding: calc(24 * var(--lpx)) calc(30 * var(--lpx));
-  background: var(--leb-fog-spot);
-  box-shadow: none;
+  background: var(--shade-alone);
+  box-shadow: var(--shade-reach) var(--shade-alone);
   text-shadow: var(--leb-shadow);
 }

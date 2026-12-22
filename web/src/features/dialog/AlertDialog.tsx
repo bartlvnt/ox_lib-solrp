@@ -1,7 +1,7 @@
 // SolRP: ox_lib's alert dialog as the "Megerősítő ablak" (design/mockups/interakciok.html).
 // The NUI messages and the "confirm"/"cancel" answers are ox_lib's.
 // SolRP additions:
-// - `danger: true` marks an irreversible decision: the confirm button is red outlined
+// - `danger: true` marks an irreversible decision: the confirm button is red outlined, with a warning sign,
 //   instead of the gradient (lib.alertDialog forwards unknown fields to the NUI unchanged);
 // - Enter confirms, as the key hint says (Esc cancels, as in stock ox_lib).
 import { Modal } from "@mantine/core";
@@ -12,8 +12,9 @@ import { fetchNui } from "../../utils/fetchNui";
 import { useLocales } from "../../providers/LocaleProvider";
 import remarkGfm from "remark-gfm";
 import type { AlertProps } from "../../typings";
-import { AccentTitle } from "../../solrp/Title";
+import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
+import { Icon } from "../../solrp/Icon";
 import s from "./dialog.module.css";
 
 const AlertDialog: React.FC = () => {
@@ -68,7 +69,7 @@ const AlertDialog: React.FC = () => {
       transition="fade"
       styles={modalStyles}
     >
-      <AccentTitle text={dialogData.header} className={s.title} />
+      <CardTitle text={dialogData.header} className={s.title} />
       <div className={s.content}>
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{dialogData.content}</ReactMarkdown>
       </div>
@@ -79,6 +80,7 @@ const AlertDialog: React.FC = () => {
           </button>
         )}
         <button type="button" className={`${s.button} ${confirmClass}`} onClick={() => closeAlert("confirm")}>
+          {dialogData.danger && <Icon name="alert" />}
           {dialogData.labels?.confirm || locale.ui.confirm}
         </button>
       </div>

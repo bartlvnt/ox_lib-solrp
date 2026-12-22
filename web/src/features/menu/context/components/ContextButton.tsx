@@ -1,6 +1,6 @@
 // SolRP: a context menu row from design/mockups/menuk.html ("Helyi menü"): icon square,
 // title and description, arrow. The hovered row is outlined in white and its icon square
-// gets the accent gradient. Clicks go to ox_lib exactly as before.
+// turns white. Clicks go to ox_lib exactly as before.
 import ReactMarkdown from "react-markdown";
 import { ContextMenuProps, Option } from "../../../../typings";
 import { fetchNui } from "../../../../utils/fetchNui";

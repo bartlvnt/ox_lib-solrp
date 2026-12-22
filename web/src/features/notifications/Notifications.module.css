@@ -79,8 +79,12 @@
   line-height: 1;
 }
 /* Meaning colors only (DESIGN.md rule 4). */
-.success {
+.cash {
   color: var(--color-cash);
+}
+/* A good result is white with its tick: green is only money. */
+.success {
+  color: var(--color-text);
 }
 .error {
   color: var(--color-danger);
@@ -105,7 +109,7 @@
   border-radius: var(--radius-s);
   background: var(--leb-sheet);
   box-shadow: none;
-  text-shadow: var(--leb-shadow);
+  text-shadow: var(--leb-shadow-hud);
   transform-origin: right center;
 }
 :global([data-theme="lebego"]) .plate:not(.leaving) { animation-name: lebEnter; }
@@ -113,6 +117,6 @@
 @keyframes lebEnter { from { opacity: 0; transform: translateX(calc(16 * var(--lpx))); } }
 @keyframes lebLeave { to { opacity: 0; transform: translateX(calc(16 * var(--lpx))); } }
 :global([data-theme="lebego"]) .icon { margin-top: calc(2 * var(--lpx)); color: var(--color-text); filter: var(--leb-icon-shadow); }
-:global([data-theme="lebego"]) .title { font-size: calc(10 * var(--lpx)); letter-spacing: 0.18em; color: var(--color-text-muted); }
-:global([data-theme="lebego"]) .message { font-size: calc(13 * var(--lpx)); font-weight: 700; }
+:global([data-theme="lebego"]) .title { font-size: calc(16.8 * var(--lpx)); letter-spacing: 0.1em; color: var(--color-text-soft); }
+:global([data-theme="lebego"]) .message { font-size: calc(15.9 * var(--lpx)); font-weight: 700; }
 :global([data-theme="lebego"]) .value { margin-left: calc(14 * var(--lpx)); align-self: center; font-size: calc(24 * var(--lpx)); }

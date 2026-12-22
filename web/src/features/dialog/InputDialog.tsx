@@ -19,7 +19,7 @@ import DateField from "./components/fields/date";
 import TextareaField from "./components/fields/textarea";
 import TimeField from "./components/fields/time";
 import dayjs from "dayjs";
-import { AccentTitle } from "../../solrp/Title";
+import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
 import s from "./dialog.module.css";
 
@@ -137,7 +137,7 @@ const InputDialog: React.FC = () => {
         exitTransitionDuration={150}
         styles={modalStyles}
       >
-        <AccentTitle text={fields.heading} className={s.title} />
+        <CardTitle text={fields.heading} className={s.title} />
         <form onSubmit={onSubmit}>
           <div className={s.fields}>
             {fieldForm.fields.map((item, index) => {

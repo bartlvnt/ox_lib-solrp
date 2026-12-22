@@ -9,7 +9,7 @@ import { fetchNui } from "../../../utils/fetchNui";
 import HeaderButton from "./components/HeaderButton";
 import Details from "./components/Details";
 import ScaleFade from "../../../transitions/ScaleFade";
-import { AccentTitle } from "../../../solrp/Title";
+import { CardTitle } from "../../../solrp/Title";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<ContextMenuPosition, string> = {
@@ -77,7 +77,7 @@ const ContextMenu: React.FC = () => {
             {contextMenu.menu && (
               <HeaderButton icon="chevron-left" label="Vissza" handleClick={() => openMenu(contextMenu.menu)} />
             )}
-            <AccentTitle text={contextMenu.title} className={s.title} />
+            <CardTitle text={contextMenu.title} className={s.title} />
             <HeaderButton icon="close" label="Bezárás" canClose={contextMenu.canClose} handleClick={closeContext} />
           </div>
           <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onScroll={() => setHover(null)}>

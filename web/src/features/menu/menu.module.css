@@ -80,7 +80,10 @@
   box-shadow: inset 0 0 0 calc(1.5 * var(--mpx)) var(--color-text);
 }
 .readOnly { cursor: default; }
-.disabled { opacity: 0.5; cursor: default; }
+/* Only what is in the row gets dimmer, not its plate: on a bright picture the text needs the dark behind it. */
+.disabled { cursor: default; }
+.disabled > * { opacity: 0.66; }
+.row.disabled .sub { color: var(--color-text); }
 
 .body { flex: 1; min-width: 0; }
 .name {

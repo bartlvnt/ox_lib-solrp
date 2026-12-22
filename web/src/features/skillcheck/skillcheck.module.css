@@ -35,3 +35,12 @@
   white-space: nowrap;
 }
 
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a thick dark ring, the zone in the marking color: the one place of it here ===== */
+:global([data-theme="lebego"]) .ring { width: calc(318 * var(--jx)); height: calc(318 * var(--jx)); }
+:global([data-theme="lebego"]) .track { stroke: var(--jm-plate); stroke-width: 15.4; }
+:global([data-theme="lebego"]) .zone { stroke: var(--jm-mark); stroke-width: 11; }
+:global([data-theme="lebego"]) .needle { stroke: var(--jm-bg-b); stroke-width: 2.4; }
+:global([data-theme="lebego"]) .key { min-width: calc(84 * var(--jx)); height: calc(84 * var(--jx)); border-radius: calc(24 * var(--jx)); box-shadow: 0 calc(10 * var(--jx)) calc(26 * var(--jx)) rgba(0, 0, 0, 0.35); font-size: calc(52 * var(--jx)); }
+:global([data-theme="lebego"]) .dots { gap: calc(9 * var(--jx)); margin-top: calc(16 * var(--jx)); }
+:global([data-theme="lebego"]) .dot { width: calc(44 * var(--jx)); height: calc(9 * var(--jx)); border-radius: calc(5 * var(--jx)); }
+:global([data-theme="lebego"]) .hint { margin-top: calc(18 * var(--jx)); padding: calc(11 * var(--jx)) calc(20 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); letter-spacing: 0; text-transform: none; }

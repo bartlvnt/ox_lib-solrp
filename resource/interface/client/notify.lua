@@ -41,6 +41,11 @@ function lib.notify(data)
         data = payload
     })
 
+    -- SolRP: the notice's own sound is played by the HUD's page (szn_hud, szn_sound settings): a payout, a warning of its own (`tune`), or the
+    -- plain one. A local event; without szn_hud nothing happens.
+    TriggerEvent('szn_hud:sound', type(data.tune) == 'string' and data.tune
+        or type(data.value) == 'string' and data.value:sub(1, 1) == '+' and data.value:find('$', 1, true) and 'payout' or 'notify')
+
     if not sound then return end
 
     if sound.bank then lib.requestAudioBank(sound.bank) end

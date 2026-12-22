@@ -7,7 +7,7 @@ import type { MantineThemeOverride } from "@mantine/core";
 const mpx = (n: number) => `calc(${n} * var(--mpx))`;
 
 const field = {
-  minHeight: mpx(40),
+  minHeight: "var(--solrp-field-height)",
   height: "auto",
   paddingTop: 0,
   paddingBottom: 0,
@@ -18,7 +18,7 @@ const field = {
   boxShadow: "var(--solrp-field-line)",
   color: "var(--color-text)",
   fontFamily: "var(--font-ui)",
-  fontSize: "var(--text-md)",
+  fontSize: "var(--solrp-field-size)",
   fontWeight: 600,
   transition: "box-shadow var(--dur-fast) var(--ease)",
   "&::placeholder": { color: "var(--color-text-muted)", fontWeight: 500 },
@@ -29,11 +29,10 @@ const field = {
 
 const label = {
   marginBottom: mpx(6),
-  fontFamily: "var(--font-display)",
-  fontWeight: 600,
-  fontSize: "var(--text-label)",
-  letterSpacing: "var(--tracking-label)",
-  textTransform: "uppercase" as const,
+  // Size and family in one: a small uppercase label, or a plain line in the Játékmenü.
+  font: "var(--solrp-label-font)",
+  letterSpacing: "var(--solrp-label-tracking)",
+  textTransform: "var(--solrp-label-case)" as "none",
   color: "var(--solrp-field-label)",
 };
 
@@ -57,7 +56,7 @@ const dropdown = {
   border: 0,
   borderRadius: "var(--radius-m)",
   // Opaque: a drop-down covers other fields, which must not shine through.
-  background: "var(--sheen-card), var(--color-bg)",
+  background: "var(--solrp-drop-bg)",
   boxShadow: "var(--shadow-card), inset 0 0 0 1px var(--color-card-line)",
   color: "var(--color-text)",
 };
@@ -102,8 +101,8 @@ export const fieldComponents: MantineThemeOverride["components"] = {
     styles: () => ({
       label,
       required: { color: "var(--solrp-field-label)" },
-      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: mpx(12.7), color: "var(--solrp-field-label)" },
-      error: { marginTop: mpx(4), fontSize: mpx(12.7), color: "var(--color-text)", "&::before": alertSign },
+      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: 600, color: "var(--solrp-field-label)" },
+      error: { marginTop: mpx(4), fontSize: "var(--solrp-field-small)", color: "var(--color-text)", "&::before": alertSign },
     }),
   },
   PasswordInput: {
@@ -140,7 +139,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
       },
     }),
   },
-  Textarea: { styles: () => ({ input: { paddingTop: mpx(10), paddingBottom: mpx(10) } }) },
+  Textarea: { styles: () => ({ input: { paddingTop: "var(--solrp-field-pad)", paddingBottom: "var(--solrp-field-pad)" } }) },
   // The list menu's checkbox: a key-cap sized square, white with a dark tick when on.
   Checkbox: {
     styles: () => ({
@@ -179,7 +178,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
         fontWeight: 800,
       },
       mark: { display: "none" },
-      markLabel: { marginTop: mpx(6), fontSize: mpx(12.7), color: "var(--solrp-field-label)" },
+      markLabel: { marginTop: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: 600, color: "var(--solrp-field-label)" },
     }),
   },
   ColorInput: { styles: () => ({ dropdown }) },

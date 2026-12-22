@@ -99,39 +99,19 @@
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
 .smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
-/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): no segments, the choices float in a ring ===== */
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): solid dark slices, the chosen one white, its name in the middle ===== */
 /* A menu in the middle: the whole picture gets evenly darker, as behind the big ones. */
-:global([data-theme="lebego"]) .box::before {
-  content: "";
-  position: absolute;
-  inset: -100vmax;
-  background: var(--shade-alone);
-  pointer-events: none;
-}
+:global([data-theme="lebego"]) .box { width: calc(744 * var(--jx)); height: calc(744 * var(--jx)); max-width: 80vh; max-height: 80vh; }
+:global([data-theme="lebego"]) .box::before { content: ""; position: absolute; inset: -100vmax; background: var(--shade-alone); pointer-events: none; }
 :global([data-theme="lebego"]) .segment,
-:global([data-theme="lebego"]) .hub { fill: transparent; stroke: transparent; }
-:global([data-theme="lebego"]) .glow { display: none; }
-:global([data-theme="lebego"]) .label { color: var(--leb-dim); text-shadow: var(--leb-shadow); font-weight: 800; }
-:global([data-theme="lebego"]) .label.on { color: var(--color-text); }
-:global([data-theme="lebego"]) .label::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 20%;
-  z-index: -1;
-  width: calc(74 * var(--lpx));
-  height: calc(74 * var(--lpx));
-  border-radius: 50%;
-  background: var(--leb-halo);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.8);
-  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
-}
-:global([data-theme="lebego"]) .label.on::before { opacity: 1; transform: translate(-50%, -50%); }
-:global([data-theme="lebego"]) .icon { filter: var(--leb-icon-shadow); }
-/* Its icon dark on a white disc: the chosen one is clear without a color. */
-:global([data-theme="lebego"]) .label.on .icon { box-sizing: content-box; padding: calc(9 * var(--lpx)); margin: calc(-9 * var(--lpx)); border-radius: 50%; background: var(--color-text); color: var(--color-ink); filter: none; }
-:global([data-theme="lebego"]) .hubTitle { text-shadow: var(--leb-shadow-strong); }
-:global([data-theme="lebego"]) .hubSub,
-:global([data-theme="lebego"]) .hints { position: relative; color: var(--leb-soft); text-shadow: var(--leb-shadow); }
-:global([data-theme="lebego"]) .hint { padding: 0; background: none; }
+:global([data-theme="lebego"]) .hub { fill: var(--jm-bg-a); stroke: var(--jm-line); }
+:global([data-theme="lebego"]) .label { width: calc(150 * var(--jx)); gap: calc(9 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+:global([data-theme="lebego"]) .label.on { color: var(--color-ink); }
+:global([data-theme="lebego"]) .icon { width: calc(40 * var(--jx)); height: calc(40 * var(--jx)); font-size: calc(34 * var(--jx)); }
+:global([data-theme="lebego"]) .hubText { width: calc(236 * var(--jx)); gap: calc(8 * var(--jx)); }
+:global([data-theme="lebego"]) .hubTitle { font-weight: 700; font-size: calc(36 * var(--jx)); line-height: 1.06; letter-spacing: 0.01em; }
+:global([data-theme="lebego"]) .hubIcon { width: calc(40 * var(--jx)); height: calc(40 * var(--jx)); }
+:global([data-theme="lebego"]) .hubSub { font-family: var(--font-ui); font-size: calc(19 * var(--jx)); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+:global([data-theme="lebego"]) .hints { position: relative; gap: calc(28 * var(--jx)); margin-top: calc(24 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); letter-spacing: 0; text-transform: none; color: var(--color-text); text-shadow: none; }
+:global([data-theme="lebego"]) .hint { gap: calc(10 * var(--jx)); padding: 0; background: none; }
+:global([data-theme="lebego"]) .smallKey { height: calc(30 * var(--jx)); padding: 0 calc(9 * var(--jx)); border-radius: calc(7 * var(--jx)); background: none; box-shadow: var(--jm-key-line); color: var(--color-text); font: 700 calc(17 * var(--jx)) / 1 var(--font-ui); letter-spacing: 0; text-transform: none; }

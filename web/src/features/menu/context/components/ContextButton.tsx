@@ -7,6 +7,7 @@ import { fetchNui } from "../../../../utils/fetchNui";
 import { Icon } from "../../../../solrp/Icon";
 import { ItemIcon } from "../../../../solrp/ItemIcon";
 import { Meter } from "../../Meter";
+import { play } from "../../../../solrp/sounds";
 import s from "../../menu.module.css";
 
 const openMenu = (id: string | undefined) => {
@@ -43,7 +44,12 @@ const ContextButton: React.FC<Props> = ({ option, hovered, onHover }) => {
       ].join(" ")}
       onMouseEnter={(e) => onHover(buttonKey, e.currentTarget)}
       onMouseLeave={() => onHover(null, null)}
-      onClick={() => (active ? (button.menu ? openMenu(button.menu) : clickContext(buttonKey)) : null)}
+      onClick={() => {
+        if (!active) return;
+        play("ui_click");
+        if (button.menu) openMenu(button.menu);
+        else clickContext(buttonKey);
+      }}
     >
       {button.icon && (
         <span className={s.avatar}>

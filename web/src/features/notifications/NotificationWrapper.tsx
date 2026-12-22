@@ -14,6 +14,8 @@ import { useNuiEvent } from "../../hooks/useNuiEvent";
 import type { NotificationProps } from "../../typings";
 import LibIcon from "../../components/LibIcon";
 import { Icon, isIconName, type IconName } from "../../solrp/Icon";
+import { useStyle } from "../../solrp/useStyle";
+import { Stack } from "./Stack";
 import s from "./Notifications.module.css";
 
 const DEFAULT_MS = 4000;
@@ -43,7 +45,7 @@ const TONE_ICON: Record<Tone, IconName> = {
 
 const sameId = (a: Queued, id: NotificationProps["id"]) => id !== undefined && a.id?.toString() === id.toString();
 
-const Notifications: React.FC = () => {
+const Plate: React.FC = () => {
   const [queue, setQueue] = useState<Queued[]>([]);
   const [leaving, setLeaving] = useState(false);
   const current = queue[0];
@@ -103,5 +105,8 @@ const Notifications: React.FC = () => {
     </div>
   );
 };
+
+/** Two looks of the same messages: the plate under the compass, or the stack of the Játékmenü. */
+const Notifications: React.FC = () => (useStyle() === "lebego" ? <Stack /> : <Plate />);
 
 export default Notifications;

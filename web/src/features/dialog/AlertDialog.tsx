@@ -15,6 +15,7 @@ import type { AlertProps } from "../../typings";
 import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
 import { Icon } from "../../solrp/Icon";
+import { play } from "../../solrp/sounds";
 import s from "./dialog.module.css";
 
 const AlertDialog: React.FC = () => {
@@ -27,12 +28,14 @@ const AlertDialog: React.FC = () => {
 
   const closeAlert = (button: string) => {
     setOpened(false);
+    play(button === "confirm" ? "ui_click" : "ui_close");
     fetchNui("closeAlert", button);
   };
 
   useNuiEvent("sendAlert", (data: AlertProps) => {
     setDialogData(data);
     setOpened(true);
+    play("ui_open");
   });
 
   useNuiEvent("closeAlertDialog", () => {

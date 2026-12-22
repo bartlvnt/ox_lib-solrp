@@ -21,6 +21,7 @@ import TimeField from "./components/fields/time";
 import dayjs from "dayjs";
 import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
+import { play } from "../../solrp/sounds";
 import s from "./dialog.module.css";
 
 export type FormValues = {
@@ -54,6 +55,7 @@ const InputDialog: React.FC = () => {
 
     setFields(data);
     setVisible(true);
+    play("ui_open");
     data.rows.forEach((row, index) => {
       fieldForm.insert(
         index,
@@ -83,6 +85,7 @@ const InputDialog: React.FC = () => {
   useNuiEvent("closeInputDialog", () => handleClose(true));
 
   const handleClose = (dontPost?: boolean) => {
+    if (!dontPost) play("ui_close");
     setVisible(false);
     if (closeTimeout.current) {
       clearTimeout(closeTimeout.current);
@@ -98,6 +101,7 @@ const InputDialog: React.FC = () => {
   };
 
   const onSubmit = form.handleSubmit((data) => {
+    play("ui_click");
     setVisible(false);
     const values: any[] = [];
     for (let i = 0; i < fields.rows.length; i++) {

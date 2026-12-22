@@ -240,6 +240,13 @@ local function startProgress(data, nuiMessage)
     return true
 end
 
+-- SolRP: the key a player has on `cancelprogress` now, for the page's "stop" hint. nil: it cannot be stopped, or the game names the key by a picture.
+local function cancelKey(data)
+    if not data.canCancel then return end
+    local name = GetControlInstructionalButton(0, joaat('cancelprogress') | 0x80000000, true)
+    return type(name) == 'string' and name:sub(1, 2) == 't_' and name:sub(3) ~= '' and name:sub(3):upper() or nil
+end
+
 ---@param data ProgressProps
 ---@return boolean?
 function lib.progressBar(data)
@@ -250,7 +257,8 @@ function lib.progressBar(data)
             action = 'progress',
             data = {
                 label = data.label,
-                duration = data.duration
+                duration = data.duration,
+                cancel = cancelKey(data)
             }
         })
     end
@@ -267,7 +275,8 @@ function lib.progressCircle(data)
             data = {
                 duration = data.duration,
                 position = data.position,
-                label = data.label
+                label = data.label,
+                cancel = cancelKey(data)
             }
         })
     end

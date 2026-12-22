@@ -11,6 +11,7 @@ import HeaderButton from "./components/HeaderButton";
 import Details from "./components/Details";
 import ScaleFade from "../../../transitions/ScaleFade";
 import { CardTitle } from "../../../solrp/Title";
+import { play } from "../../../solrp/sounds";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<ContextMenuPosition, string> = {
@@ -37,6 +38,7 @@ const ContextMenu: React.FC = () => {
   const closeContext = () => {
     if (contextMenu.canClose === false) return;
     setVisible(false);
+    play("ui_close");
     fetchNui("closeContext");
   };
 
@@ -63,6 +65,7 @@ const ContextMenu: React.FC = () => {
     setHover(null);
     setContextMenu(data);
     setVisible(true);
+    if (!visible) play("ui_open");
   });
 
   // ox_lib's default is the right side of the screen.

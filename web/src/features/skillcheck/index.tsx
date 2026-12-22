@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import Indicator from "./indicator";
 import { fetchNui } from "../../utils/fetchNui";
+import { useStyle } from "../../solrp/useStyle";
+import { play } from "../../solrp/sounds";
 import s from "./skillcheck.module.css";
 import type { GameDifficulty, SkillCheckProps } from "../../typings";
 
@@ -22,6 +24,7 @@ const CIRCUMFERENCE = 2 * Math.PI * R;
 
 const SkillCheck: React.FC = () => {
   const [visible, setVisible] = useState(false);
+  const lebego = useStyle() === "lebego";
   const dataRef = useRef<{ difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] } | null>(null);
   const dataIndexRef = useRef<number>(0);
   const [skillCheck, setSkillCheck] = useState<SkillCheckProps>({
@@ -57,6 +60,7 @@ const SkillCheck: React.FC = () => {
 
   const handleComplete = (success: boolean) => {
     if (!dataRef.current) return;
+    if (success) play("ui_select");
     if (!success || !Array.isArray(dataRef.current.difficulty)) {
       setVisible(false);
       return fetchNui("skillCheckOver", success);
@@ -126,7 +130,7 @@ const SkillCheck: React.FC = () => {
               ))}
             </div>
           )}
-          <div className={`${s.hint} game-plate`}>Nyomd meg, amikor a jel a fehér sávba ér</div>
+          <div className={`${s.hint} game-plate`}>{lebego ? "Nyomd meg, amikor a pont a színes sávba ér" : "Nyomd meg, amikor a jel a fehér sávba ér"}</div>
         </div>
       )}
     </>

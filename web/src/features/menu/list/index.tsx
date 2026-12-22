@@ -9,6 +9,7 @@ import { fetchNui } from "../../../utils/fetchNui";
 import type { MenuPosition, MenuSettings } from "../../../typings";
 import { Icon } from "../../../solrp/Icon";
 import { useOverflowFade } from "../../../solrp/useOverflowFade";
+import { play } from "../../../solrp/sounds";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<MenuPosition, string> = {
@@ -36,11 +37,16 @@ const ListMenu: React.FC = () => {
   const closeMenu = (ignoreFetch?: boolean, keyPressed?: string, forceClose?: boolean) => {
     if (menu.canClose === false && !forceClose) return;
     setVisible(false);
-    if (!ignoreFetch) fetchNui("closeMenu", keyPressed);
+    if (!ignoreFetch) {
+      play("ui_close");
+      fetchNui("closeMenu", keyPressed);
+    }
   };
 
   const moveMenu = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (firstRenderRef.current) firstRenderRef.current = false;
+    if (e.code.startsWith("Arrow")) play("ui_select");
+    else if (e.code === "Enter") play("ui_click");
     switch (e.code) {
       case "ArrowDown":
         setSelected((selected) => {
@@ -146,6 +152,7 @@ const ListMenu: React.FC = () => {
     listRefs.current = [];
     setMenu(data);
     setVisible(true);
+    play("ui_open");
     const arrayIndexes: { [key: number]: number } = {};
     const checkedIndexes: { [key: number]: boolean } = {};
     for (let i = 0; i < data.items.length; i++) {

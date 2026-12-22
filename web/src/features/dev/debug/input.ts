@@ -52,7 +52,7 @@ export const debugInputAll = () => {
           { type: "slider", label: "Súlyhatár (kg)", default: 60, min: 10, max: 200, step: 10 },
           { type: "textarea", label: "Leírás", placeholder: "Mit tárolunk itt?", autosize: true },
           { type: "checkbox", label: "Naplózza, ki mit vett ki", checked: true },
-          { type: "color", label: "Címke színe", default: "#ff8a3d" },
+          { type: "color", label: "Címke színe", default: "#3fa9c9" },
           { type: "date", label: "Nyitás napja", default: true },
         ],
       },

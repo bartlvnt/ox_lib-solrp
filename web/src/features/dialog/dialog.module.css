@@ -84,62 +84,44 @@
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
 .smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
-/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the dialog floats over the centred fog ===== */
-/* No card (solrp/base.css takes it away), a big uppercase title. The main action is a filled button in
- * the accent gradient with a dark key cap; the other one is only the word and its key cap. */
-:global([data-theme="lebego"]) .title {
-  font-size: calc(40 * var(--lpx));
-  letter-spacing: 0.01em;
-  text-shadow: var(--leb-shadow-strong);
-}
-:global([data-theme="lebego"]) .content { color: var(--color-text); text-shadow: var(--leb-shadow); }
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a solid dark window (solrp/base.css), the main button first ===== */
+:global([data-theme="lebego"]) .title { font-size: calc(46 * var(--jx)); font-weight: 700; line-height: 1.06; letter-spacing: 0.015em; overflow-wrap: anywhere; }
+:global([data-theme="lebego"]) .content { margin-top: calc(14 * var(--jx)); color: var(--color-text); font-size: calc(20 * var(--jx)); font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
 :global([data-theme="lebego"]) .content th,
-:global([data-theme="lebego"]) .content td { border-bottom-color: var(--leb-hair); }
-:global([data-theme="lebego"]) .buttons { align-items: center; justify-content: flex-end; gap: calc(28 * var(--lpx)); margin-top: calc(26 * var(--lpx)); }
+:global([data-theme="lebego"]) .content td { padding: calc(9 * var(--jx)) 0; border-bottom-color: var(--jm-line); }
+:global([data-theme="lebego"]) .fields { gap: calc(18 * var(--jx)); margin-top: calc(22 * var(--jx)); }
+/* The main one stands first; in the markup (and for the Tab key) the safe one comes first, as in ox_lib. */
+:global([data-theme="lebego"]) .buttons { flex-flow: row-reverse wrap; justify-content: flex-end; gap: calc(12 * var(--jx)); margin-top: calc(34 * var(--jx)); }
 :global([data-theme="lebego"]) .button {
-  flex: none;
-  height: calc(46 * var(--lpx));
-  padding: 0;
-  background: none;
+  flex: 1 1 auto;
+  gap: calc(12 * var(--jx));
+  height: auto;
+  min-height: calc(68 * var(--jx));
+  padding: calc(8 * var(--jx)) calc(22 * var(--jx));
+  border-radius: calc(18 * var(--jx));
+  background: var(--jm-tile-on);
   box-shadow: none;
-  color: var(--leb-soft);
-  font-size: calc(18 * var(--lpx));
-  text-shadow: var(--leb-shadow);
-}
-:global([data-theme="lebego"]) .button:not(:disabled):hover { color: var(--color-text); }
-:global([data-theme="lebego"]) .primary,
-:global([data-theme="lebego"]) .primary:not(:disabled):hover {
-  padding: 0 calc(12 * var(--lpx)) 0 calc(18 * var(--lpx));
-  background: var(--gradient-accent);
-  color: var(--color-on-accent);
-  text-shadow: none;
-}
-:global([data-theme="lebego"]) .danger,
-:global([data-theme="lebego"]) .danger:not(:disabled):hover {
-  padding: 0 calc(12 * var(--lpx)) 0 calc(18 * var(--lpx));
-  background: var(--shade-alone);
-  box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) var(--color-danger);
-  color: var(--color-danger-on-world);
-}
-/* The key caps come with the buttons (rule 6): Enter for the main one, Esc for the other. */
-:global([data-theme="lebego"]) .button::before {
-  order: 2;
-  display: inline-grid;
-  place-items: center;
-  min-width: calc(30 * var(--lpx));
-  height: calc(28 * var(--lpx));
-  margin-left: calc(12 * var(--lpx));
-  padding: 0 calc(7 * var(--lpx));
-  box-sizing: border-box;
-  border-radius: calc(4 * var(--lpx));
-  font-size: calc(16.8 * var(--lpx));
-  letter-spacing: 0.02em;
-  text-shadow: none;
-  background: var(--color-ink);
+  font-weight: 700;
+  font-size: calc(29 * var(--jx));
+  line-height: 1.05;
+  letter-spacing: 0.015em;
   color: var(--color-text);
 }
-:global([data-theme="lebego"]) .primary::before,
-:global([data-theme="lebego"]) .danger::before { content: "Enter"; }
-:global([data-theme="lebego"]) .ghost::before { content: "Esc"; box-shadow: inset 0 0 0 1px var(--leb-hair); }
-:global([data-theme="lebego"]) .button:disabled { color: var(--color-on-disabled); background: none; }
+:global([data-theme="lebego"]) .primary { flex-grow: 1.6; background: linear-gradient(90deg, var(--jm-brand-a), var(--jm-brand-b)); color: var(--jm-on-brand); }
+:global([data-theme="lebego"]) .danger { flex-grow: 1.6; background: var(--jm-red); color: var(--jm-on-red); }
+:global([data-theme="lebego"]) .button svg { width: calc(28 * var(--jx)); height: calc(28 * var(--jx)); margin: 0; }
+:global([data-theme="lebego"]) .button:disabled { background: var(--color-disabled); color: var(--color-on-disabled); }
+:global([data-theme="lebego"]) .button:focus-visible { outline: max(2px, calc(3 * var(--jx))) solid var(--color-text); outline-offset: calc(2 * var(--jx)); }
+/* The key caps come with the buttons. */
+:global([data-theme="lebego"]) .button::after {
+  flex: none;
+  padding: calc(4 * var(--jx)) calc(9 * var(--jx));
+  border-radius: calc(7 * var(--jx));
+  font: 700 calc(17 * var(--jx)) / 1.1 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:global([data-theme="lebego"]) .primary::after,
+:global([data-theme="lebego"]) .danger::after { content: "Enter"; background: var(--jm-on-brand); color: var(--color-text); }
+:global([data-theme="lebego"]) .ghost:not(:disabled)::after { content: "Esc"; box-shadow: var(--jm-key-line); }
 :global([data-theme="lebego"]) .hints { display: none; }

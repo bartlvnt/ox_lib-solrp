@@ -1,0 +1,62 @@
+/* Sizes: calc(N * var(--jx)) = N px at 1080p. Under the money of the HUD (szn_hud App.tsx .money). */
+.stack {
+  position: fixed;
+  right: calc(40 * var(--jx));
+  top: calc(206 * var(--jx));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--jx));
+  width: min(calc(430 * var(--jx)), 90vw);
+  pointer-events: none;
+}
+.notice {
+  --kind: var(--jm-cat-plain);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--jx));
+  min-height: calc(88 * var(--jx));
+  box-sizing: border-box;
+  padding: calc(11 * var(--jx)) calc(20 * var(--jx)) calc(11 * var(--jx)) calc(12 * var(--jx));
+  border-radius: calc(20 * var(--jx));
+  background: var(--jm-plate);
+  box-shadow: var(--jm-plate-shadow);
+  color: var(--color-text);
+}
+/* The color of what it means, from the corner; it ends before the words begin. */
+.notice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(calc(210 * var(--jx)) calc(170 * var(--jx)) at 0 0, var(--kind), transparent 84%);
+  opacity: 0.8;
+}
+.health { --kind: var(--jm-cat-health); }
+.food { --kind: var(--jm-cat-food); }
+.tool { --kind: var(--jm-cat-tool); }
+.paper { --kind: var(--jm-cat-paper); }
+.money { --kind: var(--jm-cat-money); }
+.sign { flex: none; display: grid; place-items: center; width: calc(66 * var(--jx)); height: calc(66 * var(--jx)); }
+.sign img { width: calc(78 * var(--jx)); height: calc(78 * var(--jx)); object-fit: contain; }
+.sign svg { width: calc(36 * var(--jx)); height: calc(36 * var(--jx)); }
+.text { flex: 1; min-width: 0; }
+.title {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(26.7 * var(--jx));
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.line { font-size: calc(18 * var(--jx)); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.title + .line { margin-top: calc(3 * var(--jx)); }
+.alone { font-size: calc(19 * var(--jx)); font-weight: 700; }
+.line p { margin: 0; }
+.line strong { font-weight: 800; }
+.value { flex: none; font-family: var(--font-display); font-weight: 700; font-size: calc(30 * var(--jx)); line-height: 1; white-space: nowrap; }

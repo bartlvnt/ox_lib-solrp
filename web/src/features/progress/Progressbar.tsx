@@ -29,20 +29,22 @@ const Progressbar: React.FC = () => {
   return (
     <div className={s.barWrap}>
       <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-        <div className={s.head}>
-          <span className={s.title}>{label}</span>
-          <span className={s.pct}>
-            {percent}
-            <small>%</small>
-          </span>
-        </div>
-        <div className={s.line}>
-          <div
-            key={runId}
-            className={s.fill}
-            style={{ animationDuration: `${duration}ms` }}
-            onAnimationEnd={() => setVisible(false)}
-          />
+        <div className={`${s.group} shade-spot hud`}>
+          <div className={s.head}>
+            <span className={s.title}>{label}</span>
+            <span className={s.pct}>
+              {percent}
+              <small>%</small>
+            </span>
+          </div>
+          <div className={s.line}>
+            <div
+              key={runId}
+              className={s.fill}
+              style={{ animationDuration: `${duration}ms` }}
+              onAnimationEnd={() => setVisible(false)}
+            />
+          </div>
         </div>
       </ScaleFade>
     </div>

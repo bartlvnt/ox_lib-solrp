@@ -17,12 +17,12 @@
 }
 
 /* "Lebegő" (rp-szerver design/DESIGN.md 8.): no card, the dialog floats over the darker game and
- * a soft layer; fields are a thin line under the text. */
+ * evenly, all over; fields are a thin line under the text. */
 [data-theme="lebego"] {
-  --solrp-modal-veil: var(--shade-world);
-  --solrp-modal-bg: linear-gradient(var(--leb-sheet), var(--leb-sheet)), var(--shade-layer);
+  --solrp-modal-veil: var(--shade-alone);
+  --solrp-modal-bg: var(--leb-sheet);
   --solrp-modal-radius: var(--radius-m);
-  --solrp-modal-shadow: var(--shade-reach) var(--shade-layer);
+  --solrp-modal-shadow: none;
   --solrp-modal-text-shadow: var(--leb-shadow);
   --solrp-field-label: var(--leb-soft);
   --solrp-field-radius: 0;

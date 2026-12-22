@@ -85,7 +85,7 @@ const SkillCheck: React.FC = () => {
   return (
     <>
       {visible && (
-        <div className={s.wrap}>
+        <div className={`${s.wrap} shade-spot`}>
           <div className={s.ring}>
             <svg viewBox="0 0 140 140">
               <circle className={s.track} cx={70} cy={70} r={R} />

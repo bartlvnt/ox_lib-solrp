@@ -236,9 +236,9 @@
  * it. The game around it stays bright, so the layer alone is as strong as a big menu's two. */
 :global([data-theme="lebego"]) .card {
   isolation: isolate;
-  background: linear-gradient(var(--leb-sheet), var(--leb-sheet)), var(--shade-alone);
+  background: var(--leb-sheet);
   border-radius: var(--radius-m);
-  box-shadow: var(--shade-reach) var(--shade-alone);
+  box-shadow: none;
   text-shadow: var(--leb-shadow);
 }
 :global([data-theme="lebego"]) .title {
@@ -300,7 +300,7 @@
 :global([data-theme="lebego"]) .end { color: var(--leb-soft); text-shadow: var(--leb-shadow); }
 :global([data-theme="lebego"]) .details {
   padding: calc(24 * var(--lpx)) calc(30 * var(--lpx));
-  background: var(--shade-alone);
-  box-shadow: var(--shade-reach) var(--shade-alone);
+  background: none;
+  box-shadow: none;
   text-shadow: var(--leb-shadow);
 }

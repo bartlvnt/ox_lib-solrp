@@ -50,7 +50,7 @@ const TextUI: React.FC = () => {
   return (
     <div className={`${s.wrap} ${POSITION[data.position ?? "left-center"] ?? s.left}`}>
       <ScaleFade visible={visible}>
-        <div className={s.wrap} style={{ position: "static", alignItems: "inherit" }}>
+        <div className={`${s.wrap} shade-spot hud`} style={{ position: "relative", alignItems: "inherit" }}>
           {lines.map((line, i) => (
             <div key={i} className={`${s.row} ${i > 0 ? s.secondary : ""}`}>
               {line.key ? (

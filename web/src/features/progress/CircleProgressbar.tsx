@@ -33,26 +33,28 @@ const CircleProgressbar: React.FC = () => {
   return (
     <div className={`${s.circleWrap} ${position === "bottom" ? s.bottom : s.middle}`}>
       <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-        <div className={s.head} style={{ alignItems: "center", gap: "calc(16 * var(--mpx))" }}>
-          {label && <span className={`${s.title} ${s.circleTitle}`}>{label}</span>}
-          <div className={s.ring}>
-            <svg viewBox="0 0 76 76">
-              <circle className={s.ringTrack} cx="38" cy="38" r="30" />
-              <circle
-                key={runId}
-                className={s.ringFill}
-                cx="38"
-                cy="38"
-                r="30"
-                strokeDasharray="188.5"
-                style={{ animationDuration: `${duration}ms` }}
-                onAnimationEnd={() => setVisible(false)}
-              />
-            </svg>
-            <span className={`${s.pct} ${s.ringPct}`}>
-              {percent}
-              <small>%</small>
-            </span>
+        <div className={`${s.group} shade-spot hud`}>
+          <div className={s.head} style={{ alignItems: "center", gap: "calc(16 * var(--mpx))" }}>
+            {label && <span className={`${s.title} ${s.circleTitle}`}>{label}</span>}
+            <div className={s.ring}>
+              <svg viewBox="0 0 76 76">
+                <circle className={s.ringTrack} cx="38" cy="38" r="30" />
+                <circle
+                  key={runId}
+                  className={s.ringFill}
+                  cx="38"
+                  cy="38"
+                  r="30"
+                  strokeDasharray="188.5"
+                  style={{ animationDuration: `${duration}ms` }}
+                  onAnimationEnd={() => setVisible(false)}
+                />
+              </svg>
+              <span className={`${s.pct} ${s.ringPct}`}>
+                {percent}
+                <small>%</small>
+              </span>
+            </div>
           </div>
         </div>
       </ScaleFade>

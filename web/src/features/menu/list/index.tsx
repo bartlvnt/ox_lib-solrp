@@ -163,7 +163,7 @@ const ListMenu: React.FC = () => {
   const hasValues = Array.isArray(current?.values);
 
   return (
-    <div className={`${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
+    <div className={`shade-spot-leb ${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
       <Header title={menu.title} />
       <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
         <FocusTrap active={visible}>

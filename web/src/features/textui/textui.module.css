@@ -4,7 +4,7 @@
 .left { left: calc(56 * var(--mpx)); top: 50%; transform: translateY(-50%); }
 .right { right: calc(56 * var(--mpx)); top: 50%; transform: translateY(-50%); align-items: flex-end; }
 .top { top: calc(120 * var(--mpx)); left: 50%; transform: translateX(-50%); align-items: center; }
-.bottom { bottom: calc(160 * var(--mpx)); left: 50%; transform: translateX(-50%); align-items: center; }
+.bottom { bottom: calc(230 * var(--mpx)); left: 50%; transform: translateX(-50%); align-items: center; }
 
 .row { display: flex; align-items: center; gap: calc(12 * var(--mpx)); }
 .label {
@@ -18,7 +18,6 @@
   white-space: nowrap;
 }
 .icon { width: calc(22 * var(--mpx)); height: calc(22 * var(--mpx)); color: var(--color-text); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
-.secondary { opacity: 0.6; }
 .secondary .label { font-size: var(--text-lg); }
 .secondary :global(.key) { min-width: calc(20 * var(--mpx)); height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 

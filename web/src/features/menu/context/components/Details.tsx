@@ -24,7 +24,7 @@ const Details: React.FC<Props> = ({ option, top, side }) => {
   if (option.disabled || (!option.image && list.length === 0)) return null;
 
   return (
-    <div className={`${s.card} ${s.details} ${side === "left" ? s.detailsLeft : s.detailsRight}`} style={{ top }}>
+    <div className={`shade-spot-leb ${s.card} ${s.details} ${side === "left" ? s.detailsLeft : s.detailsRight}`} style={{ top }}>
       {option.image && <img src={option.image} alt="" />}
       {list.map((entry, index) => (
         <div className={s.detail} key={`context-metadata-${index}`}>

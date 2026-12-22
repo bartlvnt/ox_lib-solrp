@@ -72,7 +72,7 @@ const ContextMenu: React.FC = () => {
   return (
     <div className={POSITION_CLASS[position] ?? s.topRight}>
       <ScaleFade visible={visible}>
-        <div className={`${s.card} ${s.context}`}>
+        <div className={`shade-spot-leb ${s.card} ${s.context}`}>
           <div className={s.head}>
             {contextMenu.menu && (
               <HeaderButton icon="chevron-left" label="Vissza" handleClick={() => openMenu(contextMenu.menu)} />

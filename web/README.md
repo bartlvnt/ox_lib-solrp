@@ -2,7 +2,7 @@
 
 Ez az [overextended/ox_lib](https://github.com/overextended/ox_lib) módosított változata a SolRP szerverhez. **Csak a felület (`web/`) változott**, a Lua-logika a gyári. Minden script, amely ox_libet hív, így a SolRP kinézetét kapja.
 
-- Alap: **v3.43.2**. A mi változtatásaink a `solrp` ágon vannak.
+- Alap: **v3.43.2**. A mi változtatásaink a `premium-ui` ágon vannak (a korábbi állapotok: `lebego`, `solrp`).
 - A dizájn forrása nem itt van, hanem a SolRP szerver repójában (`design/DESIGN.md`, `design/tokens.css`).
 - Licenc: az ox_lib LGPL-3.0, ez a módosított változat is (`../LICENSE`).
 
@@ -70,23 +70,14 @@ A háttérkép (`web/dev/preview.jpg`) csak helyben van, nem kerül a repóba é
 
 ## Telepítés a szerverre
 
-A Lua a gyári kiadásé (egyetlen saját fájl kerül mellé: `resource/interface/client/solrp_style.lua`), a felületet cseréljük.
-
-1. A szerveren a hivatalos `ox_lib` v3.43.2 kiadás fut (a GitHub-kiadás `ox_lib.zip` fájlja).
-2. Build: `cd web && npx pnpm@9 install --frozen-lockfile && npx pnpm@9 run build`. Az eredmény a `web/build/` mappában lesz.
-3. A szerveren az `ox_lib/dist/web/` tartalmát cseréld le a `web/build/` tartalmára (Windowson: `robocopy web\build <ox_lib>\dist\web /MIR`).
-   A `resource/interface/client/solrp_style.lua` fájlt másold a szerver `ox_lib/resource/interface/client/` mappájába (a gyári manifest magától betölti).
-4. A `server.cfg`-be: `setr ox:locale "hu"` (magyar gombfeliratok).
-5. A teljes szerver újraindítása. Ha nem jó, a hivatalos zip `dist/web/` mappája visszaállítja a gyári felületet.
-
-A Shadow PC-s lépésenkénti leírás a szerver repójában van: `docs/ox_lib-telepites.md`.
+A szerver repójának telepítője másolja fel (`tools/telepit.ps1`, leírás: `docs/ox_lib-telepites.md` ugyanott): ellenőrzi a gyári verziót (v3.43.2), ment, és átviszi, amit ez a fork megváltoztatott. A `web/build` készen van a repóban, a szerverre nem kell Node; változtatás után `npm run build`, és a `web/build`-et is commitold. Vissza: ugyanaz a script `-Vissza` kapcsolóval.
 
 ## Upstream frissítés átvétele
 
 ```sh
 git fetch upstream --tags
-git checkout solrp
-git rebase --onto vX.Y.Z v3.43.2 solrp   # vX.Y.Z: az új hivatalos kiadás
+git checkout premium-ui
+git rebase --onto vX.Y.Z v3.43.2  premium-ui   # vX.Y.Z: az új hivatalos kiadás
 ```
 
 - Ütközés csak akkor lehet, ha az új kiadás ugyanazt a felületfájlt módosította, mint mi. Ilyenkor a gyári változást kézzel átvesszük a mi változatunkba.

@@ -1,6 +1,6 @@
 /* SolRP skill check (design/mockups/interakciok.html "Ügyességi próba"): a thin ring, the
- * target zone as a white band with a soft halo, a glowing dot as the needle, the key in the
- * middle. No panel. Sizes in mockup px; the SVG draws in a 140 x 140 box. */
+ * target zone as a white band, a white dot with a dark rim as the needle, the key in the middle.
+ * The ring's own track is dark, so nothing is needed behind it; the words are on a small plate. Sizes in mockup px; the SVG draws in a 140 x 140 box. */
 .wrap {
   position: absolute;
   left: 50%;
@@ -11,29 +11,27 @@
   transform: translate(-50%, -50%);
 }
 .ring { position: relative; display: grid; place-items: center; width: calc(140 * var(--mpx)); height: calc(140 * var(--mpx)); }
-.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ring circle { fill: none; }
-.track { stroke: var(--color-track); stroke-width: 3; }
-.zone { stroke: var(--color-text); stroke-width: 9; }
-.halo { stroke: rgba(255, 255, 255, 0.35); stroke-width: 17; }
-.needle { fill: var(--color-text) !important; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); }
-.key { min-width: calc(34 * var(--mpx)); height: calc(30 * var(--mpx)); font-size: calc(18 * var(--mpx)); }
+.track { stroke: var(--color-plate); stroke-width: 13; }
+.zone { stroke: var(--color-text); stroke-width: 8; }
+.needle { fill: var(--color-text) !important; stroke: var(--color-ink); stroke-width: 2; }
+.key { box-shadow: 0 0 0 calc(1 * var(--mpx)) var(--color-track-dark); min-width: calc(34 * var(--mpx)); height: calc(30 * var(--mpx)); font-size: calc(18 * var(--mpx)); }
 
 /* One dash per round when the script asks for several; done rounds are white. */
 .dots { display: flex; gap: calc(6 * var(--mpx)); justify-content: center; margin-top: calc(14 * var(--mpx)); }
-.dot { width: calc(22 * var(--mpx)); height: calc(3 * var(--mpx)); border-radius: calc(3 * var(--mpx)); background: var(--color-track); }
+.dot { width: calc(22 * var(--mpx)); height: calc(4 * var(--mpx)); border-radius: calc(3 * var(--mpx)); background: var(--color-track-dark); box-shadow: var(--shadow-bar); }
 .done { background: var(--color-text); }
 
 .hint {
-  margin-top: calc(10 * var(--mpx));
+  margin-top: calc(12 * var(--mpx));
+  padding: calc(6 * var(--mpx)) calc(12 * var(--mpx));
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-text);
-  text-shadow: var(--shadow-text);
   white-space: nowrap;
 }
 
-:global([data-theme="lebego"]) .hint { text-shadow: var(--leb-shadow-hud); }

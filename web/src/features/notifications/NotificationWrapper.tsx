@@ -79,7 +79,7 @@ const Notifications: React.FC = () => {
     <div className={s.stage}>
       <div
         key={current.key}
-        className={`shade-spot-leb hud ${s.plate} ${leaving ? s.leaving : ""}`}
+        className={`game-plate ${s.plate} ${leaving ? s.leaving : ""}`}
         role="status"
         onAnimationEnd={() => {
           // Fires for the enter animation too; only the exit one advances the queue.

@@ -1,25 +1,25 @@
 /* SolRP text UI as the "gombfelirat" (design/mockups/interakciok.html): a white key cap and
- * the action in the display font straight on the game, no panel. Extra lines are quieter. */
+ * the action in the display font, on a small plate. Extra lines are smaller. */
 .wrap { position: absolute; display: flex; flex-direction: column; gap: calc(10 * var(--mpx)); }
 .left { left: calc(56 * var(--mpx)); top: 50%; transform: translateY(-50%); }
 .right { right: calc(56 * var(--mpx)); top: 50%; transform: translateY(-50%); align-items: flex-end; }
 .top { top: calc(120 * var(--mpx)); left: 50%; transform: translateX(-50%); align-items: center; }
 .bottom { bottom: calc(230 * var(--mpx)); left: 50%; transform: translateX(-50%); align-items: center; }
 
-.row { display: flex; align-items: center; gap: calc(12 * var(--mpx)); }
+.lines { display: flex; flex-direction: column; gap: calc(6 * var(--mpx)); padding: calc(6 * var(--mpx)) calc(12 * var(--mpx)) calc(6 * var(--mpx)) calc(6 * var(--mpx)); }
+.row { display: flex; align-items: center; gap: calc(8 * var(--mpx)); }
 .label {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: calc(20 * var(--mpx));
+  font-size: calc(18 * var(--mpx));
   line-height: 0.95;
   text-transform: uppercase;
   color: var(--color-text);
-  text-shadow: var(--shadow-text);
   white-space: nowrap;
 }
-.icon { width: calc(22 * var(--mpx)); height: calc(22 * var(--mpx)); color: var(--color-text); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.icon { width: calc(22 * var(--mpx)); height: calc(22 * var(--mpx)); color: var(--color-text); }
 .secondary .label { font-size: var(--text-lg); }
 .secondary :global(.key) { min-width: calc(20 * var(--mpx)); height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
-/* Lebegő: the same key cap and word; the style's text shadow. */
-:global([data-theme="lebego"]) .label { letter-spacing: 0.12em; text-shadow: var(--leb-shadow-hud); }
+/* Lebegő: the same key cap and word. */
+:global([data-theme="lebego"]) .label { letter-spacing: 0.04em; }

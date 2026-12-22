@@ -1,5 +1,5 @@
 // SolRP: ox_lib's progress circle as the "Folyamatkör" (design/mockups/interakciok.html):
-// a thin white ring with the percent inside and the label beside it, no panel.
+// a thin white ring with the percent inside and the label beside it, on a small plate.
 // `position` keeps ox_lib's meaning: "middle" (below the crosshair) or "bottom".
 // As in stock ox_lib, the ring's animation end closes it and the fade-out end tells Lua
 // "progressComplete". The "X Megszakítás" hint is not shown: Lua does not send canCancel.
@@ -33,7 +33,7 @@ const CircleProgressbar: React.FC = () => {
   return (
     <div className={`${s.circleWrap} ${position === "bottom" ? s.bottom : s.middle}`}>
       <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-        <div className={`${s.group} shade-spot hud`}>
+        <div className={`${s.group} game-plate`}>
           <div className={s.head} style={{ alignItems: "center", gap: "calc(16 * var(--mpx))" }}>
             {label && <span className={`${s.title} ${s.circleTitle}`}>{label}</span>}
             <div className={s.ring}>

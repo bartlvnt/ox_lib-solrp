@@ -22,6 +22,3 @@ export function useOverflowFade(ref: RefObject<HTMLElement>, deps: unknown[]) {
 
   return edges;
 }
-
-export const fadeClass = (edges: { top: boolean; bottom: boolean }, s: Record<string, string>) =>
-  edges.top && edges.bottom ? s.fadeBoth : edges.top ? s.fadeTop : edges.bottom ? s.fadeBottom : "";

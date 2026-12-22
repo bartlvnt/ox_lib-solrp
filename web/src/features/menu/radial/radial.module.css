@@ -100,15 +100,13 @@
 .smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): no segments, the choices float in a ring ===== */
-/* The game darker behind the wheel, fading out over half the screen, so no edge shows; the choice under the mouse white with a faint light
- * behind its icon. */
+/* A menu in the middle: the whole picture gets evenly darker, as behind the big ones. */
 :global([data-theme="lebego"]) .box::before {
   content: "";
   position: absolute;
-  inset: calc(-720 * var(--lpx));
-  background: radial-gradient(closest-side, rgba(8, 6, 12, calc(0.600 * var(--shade))) 34%, rgba(8, 6, 12, calc(0.593 * var(--shade))) 41%, rgba(8, 6, 12, calc(0.554 * var(--shade))) 49%, rgba(8, 6, 12, calc(0.474 * var(--shade))) 56%, rgba(8, 6, 12, calc(0.362 * var(--shade))) 63%, rgba(8, 6, 12, calc(0.238 * var(--shade))) 71%, rgba(8, 6, 12, calc(0.126 * var(--shade))) 78%, rgba(8, 6, 12, calc(0.046 * var(--shade))) 85%, rgba(8, 6, 12, calc(0.007 * var(--shade))) 93%, transparent 100%);
+  inset: -100vmax;
+  background: var(--shade-alone);
   pointer-events: none;
-  border-radius: 50%;
 }
 :global([data-theme="lebego"]) .segment,
 :global([data-theme="lebego"]) .hub { fill: transparent; stroke: transparent; }

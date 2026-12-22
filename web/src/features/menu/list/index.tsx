@@ -8,7 +8,7 @@ import FocusTrap from "focus-trap-react";
 import { fetchNui } from "../../../utils/fetchNui";
 import type { MenuPosition, MenuSettings } from "../../../typings";
 import { Icon } from "../../../solrp/Icon";
-import { fadeClass, useOverflowFade } from "../../../solrp/useOverflowFade";
+import { useOverflowFade } from "../../../solrp/useOverflowFade";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<MenuPosition, string> = {
@@ -163,9 +163,9 @@ const ListMenu: React.FC = () => {
   const hasValues = Array.isArray(current?.values);
 
   return (
-    <div className={`shade-spot-leb ${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
+    <div className={`${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
       <Header title={menu.title} />
-      <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
+      <div ref={rowsRef} className={s.rows} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
         <FocusTrap active={visible}>
           <div>
             {menu.items.map((item, index) => (

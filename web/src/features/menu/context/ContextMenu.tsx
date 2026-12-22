@@ -2,9 +2,10 @@
 // The logic and the NUI callbacks are ox_lib's; only the rendering changed.
 import { useNuiEvent } from "../../../hooks/useNuiEvent";
 import { useEffect, useRef, useState } from "react";
-import { fadeClass, useOverflowFade } from "../../../solrp/useOverflowFade";
+import { useOverflowFade } from "../../../solrp/useOverflowFade";
 import { ContextMenuPosition, ContextMenuProps } from "../../../typings";
 import ContextButton from "./components/ContextButton";
+import { Icon } from "../../../solrp/Icon";
 import { fetchNui } from "../../../utils/fetchNui";
 import HeaderButton from "./components/HeaderButton";
 import Details from "./components/Details";
@@ -72,7 +73,7 @@ const ContextMenu: React.FC = () => {
   return (
     <div className={POSITION_CLASS[position] ?? s.topRight}>
       <ScaleFade visible={visible}>
-        <div className={`shade-spot-leb ${s.card} ${s.context}`}>
+        <div className={`${s.card} ${s.context}`}>
           <div className={s.head}>
             {contextMenu.menu && (
               <HeaderButton icon="chevron-left" label="Vissza" handleClick={() => openMenu(contextMenu.menu)} />
@@ -80,7 +81,7 @@ const ContextMenu: React.FC = () => {
             <CardTitle text={contextMenu.title} className={s.title} />
             <HeaderButton icon="close" label="Bezárás" canClose={contextMenu.canClose} handleClick={closeContext} />
           </div>
-          <div ref={rowsRef} className={`${s.rows} ${fadeClass(fade, s)}`} onScroll={() => setHover(null)}>
+          <div ref={rowsRef} className={s.rows} onScroll={() => setHover(null)}>
             {options.map((option, index) => (
               <ContextButton
                 option={option}
@@ -92,6 +93,11 @@ const ContextMenu: React.FC = () => {
               />
             ))}
           </div>
+          {fade.bottom && (
+            <div className={s.more}>
+              <Icon name="chevron-down" />
+            </div>
+          )}
           {hovered && hover && (
             <Details option={hovered} top={hover.top} side={position.endsWith("right") ? "left" : "right"} />
           )}

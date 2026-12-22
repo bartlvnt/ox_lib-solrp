@@ -1,5 +1,5 @@
 // SolRP: ox_lib's progress bar as the HUD line (design/mockups/menuk.html): the label and the
-// percent above a thin white line, no panel. As in stock ox_lib, the line's animation end
+// percent above a thin white line, on a small plate. As in stock ox_lib, the line's animation end
 // closes it and the fade-out end tells Lua "progressComplete".
 // The "X Megszakítás" hint of the mockup is not shown: Lua does not send canCancel to the UI.
 import React from "react";
@@ -29,7 +29,7 @@ const Progressbar: React.FC = () => {
   return (
     <div className={s.barWrap}>
       <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
-        <div className={`${s.group} shade-spot hud`}>
+        <div className={`${s.group} game-plate`}>
           <div className={s.head}>
             <span className={s.title}>{label}</span>
             <span className={s.pct}>

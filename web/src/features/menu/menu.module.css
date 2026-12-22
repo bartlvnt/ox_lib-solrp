@@ -13,7 +13,7 @@
   padding: calc(16 * var(--mpx));
   background: var(--sheen-card), var(--color-card);
   border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-plate);
   color: var(--color-text);
   font-family: var(--font-ui);
 }
@@ -210,20 +210,6 @@
 .detailValue { font-weight: 700; }
 @keyframes fade { from { opacity: 0; transform: scale(0.97); } }
 
-/* More rows above or below: fade that edge (a mask, not backdrop-filter, so it is safe over the game). */
-.fadeBottom {
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 48 * var(--mpx)), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 48 * var(--mpx)), transparent);
-}
-.fadeTop {
-  -webkit-mask-image: linear-gradient(0deg, #000 calc(100% - 32 * var(--mpx)), transparent);
-  mask-image: linear-gradient(0deg, #000 calc(100% - 32 * var(--mpx)), transparent);
-}
-.fadeBoth {
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 calc(32 * var(--mpx)), #000 calc(100% - 48 * var(--mpx)), transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 calc(32 * var(--mpx)), #000 calc(100% - 48 * var(--mpx)), transparent);
-}
-
 /* Markdown in titles and descriptions: "3. fokozat" must not turn into an indented list. */
 .name :is(ol, ul), .sub :is(ol, ul) {
   margin: 0;
@@ -231,55 +217,42 @@
   list-style-position: inside;
 }
 
-/* ===== Lebegő (rp-szerver design/DESIGN.md 8.): a floating list, no card ===== */
-/* A soft dark layer behind it, uppercase rows; the selected row white with a short white line before
- * it. The game around it stays bright, so the layer alone is as strong as a big menu's two. */
-:global([data-theme="lebego"]) .card {
-  isolation: isolate;
-  background: var(--leb-sheet);
-  border-radius: var(--radius-m);
-  box-shadow: none;
-  text-shadow: var(--leb-shadow);
+/* ===== Lebegő (rp-szerver design/DESIGN.md 8. and 10.4): no card ===== */
+/* The game stays bright around it, so the heading, every row and the hints sit on their own small plates,
+ * like the ox_target list; the chosen row is white with dark text. */
+:global([data-theme="lebego"]) .card { padding: 0; background: none; box-shadow: none; }
+:global([data-theme="lebego"]) .head,
+:global([data-theme="lebego"]) .row,
+:global([data-theme="lebego"]) .hints,
+:global([data-theme="lebego"]) .more,
+:global([data-theme="lebego"]) .details {
+  border-radius: var(--radius-plate);
+  background: var(--color-plate);
+  box-shadow: var(--shadow-plate);
 }
-:global([data-theme="lebego"]) .title {
-  font-size: calc(30 * var(--lpx));
-  letter-spacing: 0.02em;
-  text-shadow: var(--leb-shadow-strong);
-}
-:global([data-theme="lebego"]) .headButton:hover { background: none; }
+:global([data-theme="lebego"]) .head { padding: calc(8 * var(--lpx)) calc(14 * var(--lpx)); }
+:global([data-theme="lebego"]) .title { font-size: calc(26 * var(--lpx)); letter-spacing: 0.02em; }
+:global([data-theme="lebego"]) .headButton { color: var(--color-text); }
+:global([data-theme="lebego"]) .headButton:hover { background: var(--color-plate-key); }
+/* Rows close together: no shadow of their own, it would be cut off by the scrolling box. */
+:global([data-theme="lebego"]) .rows { margin: 0 calc(-2 * var(--lpx)); padding: 0 calc(2 * var(--lpx)) calc(2 * var(--lpx)); }
 :global([data-theme="lebego"]) .row {
-  margin-top: calc(4 * var(--lpx));
-  padding: calc(6 * var(--lpx)) 0;
-  background: none;
-  border-radius: 0;
+  margin-top: calc(5 * var(--lpx));
+  padding: calc(8 * var(--lpx)) calc(14 * var(--lpx));
   box-shadow: none;
-  color: var(--leb-dim);
-  transition: color var(--dur-fast) var(--ease);
+  color: var(--color-text);
 }
-:global([data-theme="lebego"]) .row::before {
-  content: "";
-  flex: none;
-  width: var(--leb-mark);
-  height: var(--leb-line);
-  border-radius: var(--leb-line);
-  background: var(--color-text);
-  box-shadow: var(--leb-line-glow);
-  opacity: 0;
-  transform: scaleX(0.3);
-  transform-origin: left center;
-  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
-}
-:global([data-theme="lebego"]) .row.on { background: none; box-shadow: none; color: var(--color-text); }
-:global([data-theme="lebego"]) .row.on::before { opacity: 1; transform: none; }
+:global([data-theme="lebego"]) .contextRow { padding-left: calc(9 * var(--lpx)); }
 :global([data-theme="lebego"]) .name {
   font-family: var(--font-display);
-  font-weight: var(--weight-title);
-  font-size: calc(17 * var(--lpx));
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  font-size: calc(18.5 * var(--lpx));
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-:global([data-theme="lebego"]) .sub { font-size: calc(15.9 * var(--lpx)); color: var(--leb-soft); }
-:global([data-theme="lebego"]) .icon { color: inherit; filter: var(--leb-icon-shadow); }
+:global([data-theme="lebego"]) .sub { font-size: calc(15.9 * var(--lpx)); color: var(--color-plate-soft); }
+:global([data-theme="lebego"]) .end { color: var(--color-plate-soft); }
+:global([data-theme="lebego"]) .icon { color: inherit; }
 :global([data-theme="lebego"]) .avatar {
   width: calc(36 * var(--lpx));
   height: calc(36 * var(--lpx));
@@ -288,19 +261,16 @@
   box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor;
   color: inherit;
 }
-:global([data-theme="lebego"]) .on .avatar { background: none; box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) var(--color-text); }
-:global([data-theme="lebego"]) .meter { height: var(--leb-bar); border-radius: var(--leb-bar); background: var(--leb-track); }
+:global([data-theme="lebego"]) .meter { height: var(--leb-bar); border-radius: var(--leb-bar); }
 :global([data-theme="lebego"]) .meter i { border-radius: var(--leb-bar); }
-:global([data-theme="lebego"]) .check {
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor;
-}
+:global([data-theme="lebego"]) .check { border-radius: 50%; box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) currentColor; }
 :global([data-theme="lebego"]) .check.checked { background: var(--color-text); box-shadow: none; }
-:global([data-theme="lebego"]) .hints,
-:global([data-theme="lebego"]) .end { color: var(--leb-soft); text-shadow: var(--leb-shadow); }
-:global([data-theme="lebego"]) .details {
-  padding: calc(24 * var(--lpx)) calc(30 * var(--lpx));
-  background: none;
-  box-shadow: none;
-  text-shadow: var(--leb-shadow);
-}
+:global([data-theme="lebego"]) .hints { width: fit-content; margin-top: calc(5 * var(--lpx)); padding: calc(7 * var(--lpx)) calc(14 * var(--lpx)) calc(7 * var(--lpx)) calc(8 * var(--lpx)); color: var(--color-text); }
+:global([data-theme="lebego"]) .more { width: fit-content; margin: calc(5 * var(--lpx)) auto 0; padding: calc(2 * var(--lpx)) calc(12 * var(--lpx)); color: var(--color-text); }
+/* The chosen row. */
+:global([data-theme="lebego"]) .row.on { background: var(--color-text); box-shadow: 0 0 0 max(1px, calc(0.6 * var(--lpx))) var(--color-track-dark); color: var(--color-ink); }
+:global([data-theme="lebego"]) .on :is(.sub, .end, .icon) { color: var(--color-ink); }
+:global([data-theme="lebego"]) .on .avatar { background: none; box-shadow: inset 0 0 0 calc(1.5 * var(--lpx)) var(--color-ink); color: var(--color-ink); }
+:global([data-theme="lebego"]) .on .meter { background: var(--color-on-disabled); }
+:global([data-theme="lebego"]) .on .meter:not(.low) i { background: var(--color-ink); }
+:global([data-theme="lebego"]) .on .check.checked { background: var(--color-ink); color: var(--color-text); }

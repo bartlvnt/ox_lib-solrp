@@ -85,11 +85,11 @@ const SkillCheck: React.FC = () => {
   return (
     <>
       {visible && (
-        <div className={`${s.wrap} shade-spot`}>
+        <div className={s.wrap}>
           <div className={s.ring}>
             <svg viewBox="0 0 140 140">
               <circle className={s.track} cx={70} cy={70} r={R} />
-              {[s.halo, s.zone].map((cls) => (
+              {[s.zone].map((cls) => (
                 <circle
                   key={cls}
                   className={cls}
@@ -126,7 +126,7 @@ const SkillCheck: React.FC = () => {
               ))}
             </div>
           )}
-          <div className={s.hint}>Nyomd meg, amikor a jel a fehér sávba ér</div>
+          <div className={`${s.hint} game-plate`}>Nyomd meg, amikor a jel a fehér sávba ér</div>
         </div>
       )}
     </>

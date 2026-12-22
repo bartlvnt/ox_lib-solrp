@@ -1,5 +1,5 @@
 /* SolRP progress (design/mockups/menuk.html "folyamatjelző", interakciok.html "Folyamatkör").
- * No panel, like the HUD: white text with a shadow straight on the game. Sizes in mockup px. */
+ * On a small plate that hugs it (solrp/design/tokens.css .game-plate). Sizes in mockup px. */
 .barWrap {
   position: absolute;
   left: 50%;
@@ -19,7 +19,6 @@
   line-height: var(--leading-title);
   text-transform: uppercase;
   color: var(--color-text);
-  text-shadow: var(--shadow-text);
 }
 .pct {
   flex: none;
@@ -29,7 +28,6 @@
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
-  text-shadow: var(--shadow-text);
 }
 .pct small { margin-left: calc(1 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
@@ -37,8 +35,7 @@
   position: relative;
   height: calc(2 * var(--mpx));
   margin-top: calc(8 * var(--mpx));
-  background: var(--color-track-dark);
-  box-shadow: var(--shadow-bar);
+  background: var(--color-track);
   overflow: hidden;
 }
 .fill {
@@ -70,12 +67,10 @@
 .ring { position: relative; display: grid; place-items: center; width: calc(76 * var(--mpx)); height: calc(76 * var(--mpx)); }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring circle { fill: none; stroke-width: 3; }
-/* The empty part dark, the full part white; the thin light line under it shows it at night too. */
-.ringTrack { stroke: var(--color-track-dark); filter: drop-shadow(0 0 1px var(--color-bar-line)); }
+.ringTrack { stroke: var(--color-track); }
 .ringFill {
   stroke: var(--color-text);
   stroke-linecap: round;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
   animation-name: ring;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
@@ -87,11 +82,9 @@
 }
 .ringPct { font-size: var(--text-xl); }
 
-.group { position: relative; }
+.group { padding: calc(9 * var(--mpx)) calc(14 * var(--mpx)) calc(11 * var(--mpx)); }
+.circleWrap .group { padding: calc(8 * var(--mpx)) calc(10 * var(--mpx)) calc(8 * var(--mpx)) calc(16 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the same, with a round 5 px line ===== */
-:global([data-theme="lebego"]) .title,
-:global([data-theme="lebego"]) .pct { text-shadow: var(--leb-shadow-hud); }
-:global([data-theme="lebego"]) .line { height: var(--leb-bar); border-radius: var(--leb-bar); background: var(--leb-track); }
+:global([data-theme="lebego"]) .line { height: var(--leb-bar); border-radius: var(--leb-bar); }
 :global([data-theme="lebego"]) .fill { border-radius: var(--leb-bar); }
-:global([data-theme="lebego"]) .ringFill { filter: var(--leb-icon-shadow); }

@@ -12,6 +12,6 @@ pnpm-debug.log*
 /package/**/*.d.ts
 
 /web/node_modules
-/web/build
+# /web/build is committed on purpose (SolRP): the game server copies the built page, it has no Node.
 /package/dist
 fxmanifest.lua

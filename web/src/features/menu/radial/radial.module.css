@@ -20,8 +20,8 @@
   vector-effect: non-scaling-stroke;
   cursor: pointer;
 }
-/* The selected segment: a white layer clipped to its shape. */
-.glow { position: absolute; inset: 0; pointer-events: none; }
+/* The selected segment: a white layer clipped to its shape; its parent draws the dark outline (snow). */
+.glow { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 0 1px var(--color-ink)); }
 .fill { position: absolute; background: var(--color-text); }
 
 .hub { fill: var(--color-card); stroke: var(--color-card-line); vector-effect: non-scaling-stroke; cursor: pointer; }
@@ -97,7 +97,7 @@
 /* Under the wheel, straight on the game: a small plate of its own. */
 .hint { padding: calc(4 * var(--mpx)) calc(10 * var(--mpx)); border-radius: var(--radius-s); background: var(--color-card); }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
+.smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): no segments, the choices float in a ring ===== */
 /* A dark fog behind the wheel; the choice under the mouse white with a faint light

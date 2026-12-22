@@ -82,7 +82,7 @@
   color: var(--color-text-muted);
 }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
+.smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 /* ===== Lebegő (rp-szerver design/DESIGN.md 8.): the dialog floats over the centred fog ===== */
 /* No card (solrp/base.css takes it away), a big uppercase title. The main action is a filled button in

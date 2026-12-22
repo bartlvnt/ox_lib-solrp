@@ -177,7 +177,7 @@
   color: var(--color-text-muted);
 }
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
-.smallKey { height: calc(18 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
+.smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
 .more {
   display: flex;

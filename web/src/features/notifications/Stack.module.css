@@ -10,6 +10,8 @@
   width: min(calc(430 * var(--jx)), 90vw);
   pointer-events: none;
 }
+/* A menu stands in the same corner (menu/useCorner.ts): the notices go beside it. */
+:global([data-menu-right]) .stack { right: calc(540 * var(--jx)); }
 .notice {
   --kind: var(--jm-cat-plain);
   position: relative;

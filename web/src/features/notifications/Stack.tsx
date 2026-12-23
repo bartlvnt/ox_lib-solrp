@@ -1,5 +1,5 @@
 // The notices in the Játékmenü look (rp-szerver design/DESIGN.md 11.12): a picture or a sign on the color of what it means, a title and
-// a line. Top right under the money. The newest is on top and the older ones slide down; four at once, the rest wait.
+// a line. Top right under the money. The newest is on top and the older ones slide down; four at once; when a fifth comes the oldest leaves early, so that something new is never late.
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,7 +13,6 @@ import s from "./Stack.module.css";
 
 const DEFAULT_MS = 4500;
 const SHOWN = 4;
-const WAITING = 6; // a burst must not keep the corner busy for minutes
 
 interface Item extends NotificationProps {
   key: number;
@@ -34,7 +33,7 @@ function Notice({ item, onDone }: { item: Item; onDone: (key: number) => void })
   return (
     <div className={`${s.notice} ${s[kind]}`} role={item.tone === "error" ? "alert" : "status"}>
       <span className={s.sign}>
-        {src ? <img src={src} alt="" /> : item.icon ? <ItemIcon icon={item.icon} /> : <Icon name={TONE_SIGN[item.tone]} />}
+        {src ? <img src={src} alt="" /> : item.icon ? <ItemIcon icon={item.icon} animation={item.iconAnimation} /> : <Icon name={TONE_SIGN[item.tone]} />}
       </span>
       <span className={s.text}>
         {item.title && <b className={s.title}>{item.title}</b>}
@@ -54,7 +53,7 @@ export function Stack() {
     setItems((all) => {
       const at = data.id === undefined ? -1 : all.findIndex((item) => item.id?.toString() === data.id!.toString());
       if (at >= 0) return all.map((item, i) => (i === at ? { ...data, key: item.key, turn: item.turn + 1, tone: toneOf(data.type) } : item));
-      return all.length >= SHOWN + WAITING ? all : [...all, { ...data, key: nextKey++, turn: 0, tone: toneOf(data.type) }];
+      return [...all, { ...data, key: nextKey++, turn: 0, tone: toneOf(data.type) }].slice(-SHOWN);
     });
   });
 
@@ -62,7 +61,7 @@ export function Stack() {
   return (
     <div className={s.stack}>
       <AnimatePresence>
-        {items.slice(0, SHOWN).reverse().map((item) => (
+        {[...items].reverse().map((item) => (
           <motion.div
             key={item.key}
             layout={still ? false : "position"}

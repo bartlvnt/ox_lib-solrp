@@ -10,6 +10,7 @@ import type { MenuPosition, MenuSettings } from "../../../typings";
 import { Icon } from "../../../solrp/Icon";
 import { useOverflowFade } from "../../../solrp/useOverflowFade";
 import { play } from "../../../solrp/sounds";
+import { useCorner } from "../useCorner";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<MenuPosition, string> = {
@@ -163,6 +164,8 @@ const ListMenu: React.FC = () => {
     setCheckedStates(checkedIndexes);
     listRefs.current[data.startItemIndex]?.focus();
   });
+
+  useCorner(visible && !!menu.position?.endsWith("right"));
 
   if (!visible) return null;
 

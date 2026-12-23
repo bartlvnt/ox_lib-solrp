@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { calm } from "../solrp/useStyle";
+import { calm, useStyle } from "../solrp/useStyle";
 
 const ScaleFade: React.FC<{ visible: boolean; children: React.ReactNode; onExitComplete?: () => void }> = ({
   visible,
   children,
   onExitComplete,
 }) => {
-  const from = { opacity: 0, scale: calm() ? 1 : 0.95 }; // SolRP: "Kevesebb mozgás" leaves only the fade
+  const from = { opacity: 0, scale: useStyle() === "lebego" && calm() ? 1 : 0.95 }; // "Kevesebb mozgás" leaves only the fade
   return (
     <>
       <AnimatePresence onExitComplete={onExitComplete}>

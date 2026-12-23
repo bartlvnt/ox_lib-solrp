@@ -101,7 +101,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
     styles: () => ({
       label,
       required: { color: "var(--solrp-field-label)" },
-      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: 600, color: "var(--solrp-field-label)" },
+      description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: "var(--solrp-field-small-weight)" as "inherit", color: "var(--solrp-field-label)" },
       error: { marginTop: mpx(4), fontSize: "var(--solrp-field-small)", color: "var(--color-text)", "&::before": alertSign },
     }),
   },
@@ -178,7 +178,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
         fontWeight: 800,
       },
       mark: { display: "none" },
-      markLabel: { marginTop: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: 600, color: "var(--solrp-field-label)" },
+      markLabel: { marginTop: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: "var(--solrp-field-small-weight)" as "inherit", color: "var(--solrp-field-label)" },
     }),
   },
   ColorInput: { styles: () => ({ dropdown }) },

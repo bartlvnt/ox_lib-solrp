@@ -21,7 +21,8 @@
   --solrp-field-size: var(--text-md);
   --solrp-field-small: calc(12.7 * var(--mpx));
   --solrp-field-pad: calc(10 * var(--mpx));
-  --solrp-label-font: 600 var(--text-label) var(--font-display);
+  --solrp-label-font: 600 var(--text-label)/1.55 var(--font-display);
+  --solrp-field-small-weight: 400;
   --solrp-label-tracking: var(--tracking-label);
   --solrp-label-case: uppercase;
   --solrp-drop-bg: var(--sheen-card), var(--color-bg);
@@ -47,7 +48,8 @@
   --solrp-field-size: calc(20 * var(--jx));
   --solrp-field-small: calc(17 * var(--jx));
   --solrp-field-pad: calc(16 * var(--jx));
-  --solrp-label-font: 600 calc(18 * var(--jx)) var(--font-ui);
+  --solrp-label-font: 600 calc(18 * var(--jx))/1.4 var(--font-ui);
+  --solrp-field-small-weight: 600;
   --solrp-label-tracking: 0;
   --solrp-label-case: none;
   --solrp-drop-bg: var(--jm-bg-a);

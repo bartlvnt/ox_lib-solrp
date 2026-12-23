@@ -12,6 +12,7 @@ import Details from "./components/Details";
 import ScaleFade from "../../../transitions/ScaleFade";
 import { CardTitle } from "../../../solrp/Title";
 import { play } from "../../../solrp/sounds";
+import { useCorner } from "../useCorner";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<ContextMenuPosition, string> = {
@@ -70,6 +71,7 @@ const ContextMenu: React.FC = () => {
 
   // ox_lib's default is the right side of the screen.
   const position = contextMenu.position ?? "top-right";
+  useCorner(visible && position.endsWith("right"));
   const options = Object.entries(contextMenu.options);
   const hovered = hover ? options.find(([key]) => key === hover.key)?.[1] : undefined;
 

@@ -38,6 +38,9 @@ for (const brand of imported) {
 // The player's interface style (SolRP / Lebegő): design/theme/theme.ts.
 mkdirSync(path.join(target, "theme"), { recursive: true });
 copyFileSync(path.join(source, "theme/theme.ts"), path.join(target, "theme/theme.ts"));
+// The real fetch for the sound and theme modules, taken before fetchNui.ts empties window.fetch.
+mkdirSync(path.join(target, "net"), { recursive: true });
+copyFileSync(path.join(source, "net/fetch.ts"), path.join(target, "net/fetch.ts"));
 for (const font of fonts) copyFileSync(path.join(source, "fonts", font), path.join(target, "fonts", font));
 // The fonts are inlined into the built CSS; the licenses go next to the build's own fonts.
 for (const license of ["OFL-Manrope.txt", "OFL-Barlow.txt"]) {

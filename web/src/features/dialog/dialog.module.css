@@ -50,7 +50,7 @@
 }
 .button:not(:disabled):hover { filter: brightness(1.07); }
 .button:not(:disabled):active { transform: scale(0.97); }
-/* The one main button of the screen: the only place of the accent gradient (DESIGN.md 10.). */
+/* The one main button of the screen: the only place of the accent gradient (DESIGN.md 10.). In Lebegő it is white (below, 11.2). */
 .primary {
   background: var(--gradient-accent);
   color: var(--color-on-accent);
@@ -107,7 +107,8 @@
   letter-spacing: 0.015em;
   color: var(--color-text);
 }
-:global([data-theme="lebego"]) .primary { flex-grow: 1.6; background: linear-gradient(90deg, var(--jm-brand-a), var(--jm-brand-b)); color: var(--jm-on-brand); }
+:global([data-theme="lebego"]) .primary { flex-grow: 1.6; background: linear-gradient(90deg, var(--jm-main-a), var(--jm-main-b)); color: var(--jm-on-main); }
+:global([data-theme="lebego"]) .primary:not(:disabled):hover { filter: none; opacity: 0.88; }
 :global([data-theme="lebego"]) .danger { flex-grow: 1.6; background: var(--jm-red); color: var(--jm-on-red); }
 :global([data-theme="lebego"]) .button svg { width: calc(28 * var(--jx)); height: calc(28 * var(--jx)); margin: 0; }
 :global([data-theme="lebego"]) .button:disabled { background: var(--color-disabled); color: var(--color-on-disabled); }
@@ -122,6 +123,6 @@
   text-transform: none;
 }
 :global([data-theme="lebego"]) .primary::after,
-:global([data-theme="lebego"]) .danger::after { content: "Enter"; background: var(--jm-on-brand); color: var(--color-text); }
+:global([data-theme="lebego"]) .danger::after { content: "Enter"; background: var(--jm-on-main); color: var(--color-text); }
 :global([data-theme="lebego"]) .ghost:not(:disabled)::after { content: "Esc"; box-shadow: var(--jm-key-line); }
 :global([data-theme="lebego"]) .hints { display: none; }

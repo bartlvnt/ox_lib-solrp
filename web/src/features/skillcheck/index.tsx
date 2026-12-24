@@ -130,7 +130,7 @@ const SkillCheck: React.FC = () => {
               ))}
             </div>
           )}
-          <div className={`${s.hint} game-plate`}>{lebego ? "Nyomd meg, amikor a pont a színes sávba ér" : "Nyomd meg, amikor a jel a fehér sávba ér"}</div>
+          <div className={`${s.hint} game-plate`}>{lebego ? "Nyomd meg, amikor a pont a fehér sávba ér" : "Nyomd meg, amikor a jel a fehér sávba ér"}</div>
         </div>
       )}
     </>

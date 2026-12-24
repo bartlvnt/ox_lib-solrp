@@ -87,13 +87,13 @@
 
 .cancel { display: none; }
 
-/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): what you do, how long it still takes, the line in the brand's colors ===== */
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): what you do, how long it still takes, the line in white ===== */
 :global([data-theme="lebego"]) .barWrap { width: min(calc(560 * var(--jx)), 92vw); bottom: calc(296 * var(--jx)); }
 :global([data-theme="lebego"]) .group { padding: calc(20 * var(--jx)) calc(26 * var(--jx)) calc(24 * var(--jx)); border-radius: calc(22 * var(--jx)); }
 :global([data-theme="lebego"]) .title { font-family: var(--font-ui); font-weight: 700; font-size: calc(20 * var(--jx)); line-height: 1.3; text-transform: none; }
 :global([data-theme="lebego"]) .pct { font-weight: 700; font-size: calc(24 * var(--jx)); line-height: 1.1; white-space: nowrap; }
 :global([data-theme="lebego"]) .line { height: calc(10 * var(--jx)); margin-top: calc(12 * var(--jx)); border-radius: calc(5 * var(--jx)); background: var(--jm-track); }
-:global([data-theme="lebego"]) .fill { border-radius: calc(5 * var(--jx)); background: linear-gradient(90deg, var(--jm-brand-a), var(--jm-brand-b)); }
+:global([data-theme="lebego"]) .fill { border-radius: calc(5 * var(--jx)); background: linear-gradient(90deg, var(--jm-main-a), var(--jm-main-b)); }
 :global([data-theme="lebego"]) .cancel {
   display: inline-flex;
   align-items: center;

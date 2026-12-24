@@ -35,7 +35,7 @@
   white-space: nowrap;
 }
 
-/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a thick dark ring, the zone in the marking color: the one place of it here ===== */
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a thick dark ring, the zone in white ===== */
 :global([data-theme="lebego"]) .ring { width: calc(318 * var(--jx)); height: calc(318 * var(--jx)); }
 :global([data-theme="lebego"]) .track { stroke: var(--jm-plate); stroke-width: 15.4; }
 :global([data-theme="lebego"]) .zone { stroke: var(--jm-mark); stroke-width: 11; }

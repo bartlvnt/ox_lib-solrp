@@ -1,5 +1,5 @@
 // SolRP: the context menu as a dark glass card (design/mockups/menuk.html, "Helyi menü").
-// The logic and the NUI callbacks are ox_lib's; only the rendering changed.
+// The logic and the NUI callbacks are ox_lib's; only the rendering changed. In the Játékmenü look: SideContext.tsx.
 import { useNuiEvent } from "../../../hooks/useNuiEvent";
 import { useEffect, useRef, useState } from "react";
 import { useOverflowFade } from "../../../solrp/useOverflowFade";
@@ -13,6 +13,8 @@ import ScaleFade from "../../../transitions/ScaleFade";
 import { CardTitle } from "../../../solrp/Title";
 import { play } from "../../../solrp/sounds";
 import { useCorner } from "../useCorner";
+import { useStyle } from "../../../solrp/useStyle";
+import { SideContext } from "./SideContext";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<ContextMenuPosition, string> = {
@@ -27,6 +29,8 @@ const openMenu = (id: string | undefined) => {
 };
 
 const ContextMenu: React.FC = () => {
+  const lebego = useStyle() === "lebego";
+  const [turn, setTurn] = useState(0); // every menu that comes is a new one, the same twice too
   const [visible, setVisible] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuProps>({
     title: "",
@@ -45,7 +49,7 @@ const ContextMenu: React.FC = () => {
 
   // Hides the context menu on ESC
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || lebego) return; // SideContext.tsx has its own keys
 
     const keyHandler = (e: KeyboardEvent) => {
       if (["Escape"].includes(e.code)) closeContext();
@@ -54,26 +58,29 @@ const ContextMenu: React.FC = () => {
     window.addEventListener("keydown", keyHandler);
 
     return () => window.removeEventListener("keydown", keyHandler);
-  }, [visible]);
+  }, [visible, lebego]);
 
   useNuiEvent("hideContext", () => setVisible(false));
 
   useNuiEvent<ContextMenuProps>("showContext", async (data) => {
-    if (visible) {
+    if (visible && !lebego) {
       setVisible(false);
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     setHover(null);
     setContextMenu(data);
+    setTurn((n) => n + 1);
     setVisible(true);
     if (!visible) play("ui_open");
   });
 
   // ox_lib's default is the right side of the screen.
   const position = contextMenu.position ?? "top-right";
-  useCorner(visible && position.endsWith("right"));
+  useCorner(visible && !lebego && position.endsWith("right"));
   const options = Object.entries(contextMenu.options);
   const hovered = hover ? options.find(([key]) => key === hover.key)?.[1] : undefined;
+
+  if (lebego) return <SideContext menu={contextMenu} open={visible} turn={turn} onClose={closeContext} />;
 
   return (
     <div className={POSITION_CLASS[position] ?? s.topRight}>

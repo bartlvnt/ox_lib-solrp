@@ -11,7 +11,9 @@
   pointer-events: none;
 }
 /* A menu stands in the same corner (menu/useCorner.ts): the notices go beside it. */
-:global([data-menu-right]) .stack { right: calc(540 * var(--jx)); }
+:global([data-menu-right]) .stack { right: calc(656 * var(--jx)); }
+.things { display: flex; flex-direction: column; gap: calc(10 * var(--jx)); }
+.things:empty { display: none; }
 /* Unseen, and it takes no place. */
 .ruler { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; }
 .notice {

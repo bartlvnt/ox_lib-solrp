@@ -2,6 +2,9 @@ import { MultiSelect, Select } from "@mantine/core";
 import { ISelect } from "../../../../typings";
 import { Control, useController } from "react-hook-form";
 import { FormValues } from "../../InputDialog";
+import { useField } from "../label";
+import { Icon } from "../../../../solrp/Icon";
+import s from "../../form.module.css";
 import LibIcon from "../../../../components/LibIcon";
 
 interface Props {
@@ -16,6 +19,18 @@ const SelectField: React.FC<Props> = (props) => {
     control: props.control,
     rules: { required: props.row.required },
   });
+  const { lebego, label, error } = useField(props.row, controller.fieldState.error);
+  // The two arrows of the plan step through the choices without opening the list.
+  const step = (by: number) => {
+    const at = props.row.options.findIndex((one) => one.value === controller.field.value), n = props.row.options.length;
+    if (n) controller.field.onChange(props.row.options[at < 0 ? (by > 0 ? 0 : n - 1) : (at + by + n) % n].value);
+  };
+  const arrows = lebego && !props.row.clearable && !props.row.disabled && (
+    <span className={s.steps}>
+      <button type="button" tabIndex={-1} aria-label="Előző" onClick={() => step(-1)}><Icon name="chevron-left" /></button>
+      <button type="button" tabIndex={-1} aria-label="Következő" onClick={() => step(1)}><Icon name="chevron-right" /></button>
+    </span>
+  );
 
   return (
     <>
@@ -28,12 +43,16 @@ const SelectField: React.FC<Props> = (props) => {
           onBlur={controller.field.onBlur}
           onChange={controller.field.onChange}
           disabled={props.row.disabled}
-          label={props.row.label}
+          label={label}
+              error={error}
+              withinPortal={lebego}
           description={props.row.description}
-          withAsterisk={props.row.required}
+          withAsterisk={!lebego && props.row.required}
           clearable={props.row.clearable}
           searchable={props.row.searchable}
-          icon={props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
+          placeholder={lebego ? "Válassz" : undefined}
+          {...(arrows ? { rightSection: arrows, rightSectionWidth: "calc(60 * var(--pu))" } : {})}
+          icon={!lebego && props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
         />
       ) : (
         <>
@@ -46,13 +65,15 @@ const SelectField: React.FC<Props> = (props) => {
               onBlur={controller.field.onBlur}
               onChange={controller.field.onChange}
               disabled={props.row.disabled}
-              label={props.row.label}
+              label={label}
+              error={error}
+              withinPortal={lebego}
               description={props.row.description}
-              withAsterisk={props.row.required}
+              withAsterisk={!lebego && props.row.required}
               clearable={props.row.clearable}
               searchable={props.row.searchable}
               maxSelectedValues={props.row.maxSelectedValues}
-              icon={props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
+              icon={!lebego && props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
             />
           )}
         </>

@@ -1,9 +1,9 @@
 import { ActionIcon, Button, Divider, Drawer, Stack, Tooltip } from "@mantine/core";
 import { debugAlert, debugAlertDanger, debugAlertKey } from "./debug/alert";
-import { debugContext, debugContextSub } from "./debug/context";
-import { debugInput, debugInputAll } from "./debug/input";
+import { debugContext, debugContextEmpty, debugContextLong, debugContextPlan, debugContextSub } from "./debug/context";
+import { debugInput, debugInputAll, debugInputEmpty, debugInputOne, debugInputPlan } from "./debug/input";
 import { debugMenu, debugMenuScrolled } from "./debug/menu";
-import { debugCustomNotification, debugNotificationFour, debugNotificationLong, debugNotificationUpdate } from "./debug/notification";
+import { debugCustomNotification, debugNotificationFour, debugNotificationLong, debugNotificationUpdate, debugThings } from "./debug/notification";
 import { debugCircleProgressbar, debugCircleProgressbarBottom, debugProgressbar } from "./debug/progress";
 import { debugTextUI, debugTextUIRight } from "./debug/textui";
 import { debugSkillCheck } from "./debug/skillcheck";
@@ -14,6 +14,8 @@ import LibIcon from "../../components/LibIcon";
 // SolRP: ?demo=<name> in the browser preview fires that element's sample data on load.
 const demos: Record<string, () => void> = {
   notify: debugCustomNotification,
+  things: () => debugThings(),
+  "things-many": () => debugThings(true),
   "notify-four": debugNotificationFour,
   "notify-long": debugNotificationLong,
   "notify-update": debugNotificationUpdate,
@@ -21,11 +23,17 @@ const demos: Record<string, () => void> = {
   "menu-scrolled": debugMenuScrolled,
   context: debugContext,
   "context-sub": debugContextSub,
+  "context-plan": debugContextPlan,
+  "context-long": debugContextLong,
+  "context-empty": debugContextEmpty,
   alert: debugAlert,
   "alert-danger": debugAlertDanger,
   "alert-key": debugAlertKey,
   input: debugInput,
   "input-all": debugInputAll,
+  "input-plan": debugInputPlan,
+  "input-empty": debugInputEmpty,
+  "input-one": debugInputOne,
   progress: debugProgressbar,
   circle: debugCircleProgressbar,
   "circle-bottom": debugCircleProgressbarBottom,

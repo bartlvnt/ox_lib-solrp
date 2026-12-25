@@ -23,7 +23,9 @@ const field = {
   transition: "box-shadow var(--dur-fast) var(--ease)",
   "&::placeholder": { color: "var(--color-text-muted)", fontWeight: 500 },
   "&:focus, &:focus-within": { boxShadow: "var(--solrp-field-focus)", outline: "none" },
-  "&[data-invalid]": { boxShadow: "var(--solrp-field-invalid)", color: "var(--color-text)" },
+  // Mantine says it with aria-invalid; after the focus, so that a wrong field stays red while one writes in it.
+  '&[data-invalid], &[aria-invalid="true"]': { boxShadow: "var(--solrp-field-invalid)", color: "var(--color-text)" },
+  "&[aria-invalid=\"true\"]::placeholder": { color: "var(--color-text-muted)" },
   "&:disabled, &[data-disabled]": { opacity: 0.5, background: "var(--solrp-field-bg)", color: "var(--color-text)" },
 };
 
@@ -71,11 +73,18 @@ const option = {
 };
 
 const calendar = {
-  calendarHeaderLevel: { color: "var(--color-text)", fontWeight: 700 },
+  // In the Játékmenü look the days are as large as the rest (base.css).
+  calendarBase: { maxWidth: "var(--solrp-calendar)" },
+  calendarHeader: { maxWidth: "var(--solrp-calendar)" },
+  calendarHeaderLevel: { color: "var(--color-text)", fontWeight: 700, fontSize: "var(--solrp-day-size)" },
   calendarHeaderControl: { color: "var(--color-text-muted)", "&:hover": { background: "var(--color-tile)" } },
-  weekday: { color: "var(--color-text-muted)" },
+  weekday: { color: "var(--color-text-muted)", fontSize: "var(--solrp-day-size)" },
   day: {
     borderRadius: "var(--radius-s)",
+    width: "var(--solrp-day)",
+    height: "var(--solrp-day)",
+    lineHeight: "var(--solrp-day)",
+    fontSize: "var(--solrp-day-size)",
     color: "var(--color-text)",
     "&:hover": { background: "var(--color-tile)" },
     "&[data-weekend]": { color: "var(--color-text-soft)" },
@@ -102,7 +111,7 @@ export const fieldComponents: MantineThemeOverride["components"] = {
       label,
       required: { color: "var(--solrp-field-label)" },
       description: { marginTop: mpx(-2), marginBottom: mpx(6), fontSize: "var(--solrp-field-small)", fontWeight: "var(--solrp-field-small-weight)" as "inherit", color: "var(--solrp-field-label)" },
-      error: { marginTop: mpx(4), fontSize: "var(--solrp-field-small)", color: "var(--color-text)", "&::before": alertSign },
+      error: { marginTop: mpx(4), fontSize: "var(--solrp-field-small)", fontWeight: "var(--solrp-field-small-weight)" as "inherit", color: "var(--color-text)", "&::before": alertSign },
     }),
   },
   PasswordInput: {
@@ -162,11 +171,11 @@ export const fieldComponents: MantineThemeOverride["components"] = {
   // The HUD line meter as a slider (shared.css .sl).
   Slider: {
     styles: () => ({
-      track: { height: mpx(3), "&::before": { background: "var(--color-track)" } },
+      track: { height: "var(--solrp-slider, calc(3 * var(--mpx)))", "&::before": { background: "var(--color-track)" } },
       bar: { background: "var(--color-text)" },
       thumb: {
-        width: mpx(12),
-        height: mpx(12),
+        width: "var(--solrp-thumb, calc(12 * var(--mpx)))",
+        height: "var(--solrp-thumb, calc(12 * var(--mpx)))",
         border: 0,
         background: "var(--color-text)",
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.5)",

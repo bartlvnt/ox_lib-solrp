@@ -2,6 +2,7 @@ import { IColorInput } from "../../../../typings/dialog";
 import { Control, useController } from "react-hook-form";
 import { FormValues } from "../../InputDialog";
 import { ColorInput } from "@mantine/core";
+import { useField } from "../label";
 import LibIcon from "../../../../components/LibIcon";
 
 interface Props {
@@ -17,6 +18,7 @@ const ColorField: React.FC<Props> = (props) => {
     defaultValue: props.row.default,
     rules: { required: props.row.required },
   });
+  const { lebego, label, error } = useField(props.row, controller.fieldState.error);
 
   return (
     <ColorInput
@@ -26,13 +28,15 @@ const ColorField: React.FC<Props> = (props) => {
       ref={controller.field.ref}
       onBlur={controller.field.onBlur}
       onChange={controller.field.onChange}
-      label={props.row.label}
+      label={label}
+      error={error}
+      withinPortal={lebego}
       description={props.row.description}
       disabled={props.row.disabled}
       defaultValue={props.row.default}
       format={props.row.format}
-      withAsterisk={props.row.required}
-      icon={props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
+      withAsterisk={!lebego && props.row.required}
+      icon={!lebego && props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
     />
   );
 };

@@ -26,6 +26,7 @@
   --solrp-label-tracking: var(--tracking-label);
   --solrp-label-case: uppercase;
   --solrp-drop-bg: var(--sheen-card), var(--color-bg);
+  --solrp-day: 34px; --solrp-day-size: 14px; --solrp-calendar: 272px; /* Mantine's own */
 }
 
 /* The player's other style: the Játékmenü (rp-szerver design/DESIGN.md 11.12): one solid dark window, fields sunk into it. */
@@ -53,6 +54,7 @@
   --solrp-label-tracking: 0;
   --solrp-label-case: none;
   --solrp-drop-bg: var(--jm-bg-a);
+  --solrp-day: calc(50 * var(--jx)); --solrp-day-size: calc(19 * var(--jx)); --solrp-calendar: none;
 
   /* The free place at the bottom, between the meters of the HUD and the speed (szn_hud app.module.css .lStage has the same sums): the progress line from
      740 px at 1080p. The game's map (szn_hud client/gta.lua) ends 30.7 % of the height from the edge of the 16:9 area. Where less than 370 px

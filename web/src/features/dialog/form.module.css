@@ -1,0 +1,93 @@
+/* The form in the Játékmenü look (Form.tsx). calc(N * var(--jx)) = N px at 1080p; --p is the same for the paper, never more than what fits on the screen,
+ * and --pu for what is written on it: with a large interface it grows only while there is room. */
+.stage {
+  --p: min(var(--jx), calc(100vh / 1080), calc(47vw / 800));
+  --pu: max(var(--p), min(var(--jx), calc(var(--jx) / var(--ui-scale, 1))));
+  position: fixed;
+  inset: 0;
+  z-index: 200; /* the same as Mantine's windows */
+  background: linear-gradient(90deg, rgba(var(--jm-over-night), 0.97), rgba(var(--jm-over-night), 0.9) 46%, rgba(var(--jm-over-night), 0.84));
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+.ask { position: absolute; left: calc(56 * var(--jx)); top: calc(110 * var(--p)); bottom: calc(170 * var(--p)); width: calc(100vw - 56 * var(--jx) - 985 * var(--p)); display: flex; flex-direction: column; justify-content: center; }
+.ask h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: calc(var(--fit, 124) * var(--p)); line-height: 0.955; text-transform: uppercase; }
+.ask p { max-width: calc(560 * var(--pu)); margin: calc(26 * var(--p)) 0 0; font-weight: 500; font-size: calc(22 * var(--pu)); line-height: 1.5; }
+.do { position: absolute; left: calc(56 * var(--jx)); bottom: calc(56 * var(--p)); width: min(calc(560 * var(--p)), calc(100vw - 56 * var(--jx) - 1000 * var(--p))); }
+.do button { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--p)); width: 100%; min-height: calc(88 * var(--p)); box-sizing: border-box; padding: calc(10 * var(--p)) calc(22 * var(--p)) calc(10 * var(--p)) calc(32 * var(--p)); border: 0; border-radius: calc(16 * var(--p)); background: linear-gradient(90deg, var(--jm-main-a), var(--jm-main-b)); color: var(--jm-on-main); font-family: var(--font-display); font-weight: 800; font-size: calc(42 * var(--p)); line-height: 1.02; text-align: left; text-transform: uppercase; cursor: pointer; transition: transform var(--jm-press) var(--jm-ease-out), opacity var(--jm-quick) linear; }
+.do button:hover { opacity: 0.9; }
+.do button:active { transform: scale(0.985); }
+.do button:focus-visible, .exit:focus-visible { outline: max(2px, calc(3 * var(--p))) solid var(--color-text); outline-offset: calc(4 * var(--p)); }
+.cap { flex: none; display: grid; place-items: center; min-width: calc(30 * var(--pu)); height: calc(30 * var(--pu)); box-sizing: border-box; padding: 0 calc(8 * var(--pu)); border-radius: calc(7 * var(--pu)); background: var(--jm-tile-on); box-shadow: var(--jm-key-line); color: var(--color-text); font-family: var(--font-display); font-weight: 700; font-size: calc(20 * var(--pu)); line-height: 1; text-transform: none; }
+.do .cap { height: calc(34 * var(--pu)); background: var(--jm-on-main); box-shadow: none; text-transform: uppercase; }
+.exit { position: absolute; z-index: 1; right: calc(56 * var(--jx)); top: calc(40 * var(--jx)); display: flex; align-items: center; gap: calc(12 * var(--jx)); padding: 0; border: 0; background: none; color: inherit; font: 600 calc(20 * var(--jx)) / 1.3 var(--font-ui); cursor: pointer; }
+.exit:hover .cap { background: var(--color-text); color: var(--color-ink); }
+
+/* The sheet (design/targyak/cedula.webp): head 10 / 7.2 %, body 11 / 17 / 74 / 66 %; the lower right corner is turned up from 71 / 80 % on, so the fields end over it. Inside it is light: the fields take their colors from here. */
+.paper {
+  position: absolute;
+  right: calc(202 * var(--p));
+  top: calc((100vh - 1019 * var(--p)) / 2);
+  width: calc(716 * var(--p));
+  height: calc(1019 * var(--p));
+  --color-text: var(--jm-count-ink);
+  --color-text-soft: rgba(var(--jm-over-night), 0.8);
+  --color-text-muted: rgba(var(--jm-over-night), 0.7);
+  --color-danger: var(--jm-cat-health-deep);
+  --color-track: rgba(var(--jm-over-night), 0.2);
+  --color-tile: rgba(var(--jm-over-night), 0.08);
+  --solrp-chip-bg: rgba(var(--jm-over-night), 0.12);
+  --solrp-field-label: var(--jm-count-ink);
+  --solrp-field-radius: calc(10 * var(--p));
+  --solrp-field-bg: var(--jm-paper);
+  --solrp-field-line: inset 0 0 0 max(1.5px, calc(2 * var(--p))) rgba(var(--jm-over-night), 0.46);
+  --solrp-field-focus: inset 0 0 0 max(2px, calc(4 * var(--p))) var(--jm-count-ink);
+  --solrp-field-invalid: inset 0 0 0 max(2px, calc(3 * var(--p))) var(--jm-cat-health-deep);
+  --solrp-field-height: calc(64 * var(--pu));
+  --solrp-field-size: calc(23 * var(--pu));
+  --solrp-field-small: calc(17 * var(--pu));
+  --solrp-field-pad: calc(16 * var(--p));
+  --solrp-label-font: 700 calc(18 * var(--pu)) / 1.35 var(--font-ui);
+  --solrp-field-small-weight: 600;
+  color: var(--color-text);
+}
+.paper > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.head { position: absolute; left: 10%; top: 6.6%; width: 78%; overflow: hidden; color: var(--jm-paper); font-family: var(--font-display); font-weight: 800; font-size: calc(42 * var(--p)); line-height: 1.2; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.body { position: absolute; left: 11.2%; top: 18%; width: 74.6%; height: 61.4%; box-sizing: border-box; padding: calc(8 * var(--p)) calc(8 * var(--p)) calc(40 * var(--p)); display: grid; grid-template-columns: minmax(0, 234fr) minmax(0, 281fr); align-content: start; gap: calc(24 * var(--p)) calc(18 * var(--p)); overflow-y: auto; scrollbar-width: none; }
+.body::-webkit-scrollbar { display: none; }
+.more { -webkit-mask-image: linear-gradient(0deg, transparent, var(--color-ink) calc(70 * var(--p))); mask-image: linear-gradient(0deg, transparent, var(--color-ink) calc(70 * var(--p))); }
+.half { min-width: 0; }
+.full { grid-column: 1 / -1; min-width: 0; }
+
+/* What a field says over itself: its name, at the end of the line its unit, its limits or how much is written. */
+.name { display: flex; align-items: baseline; justify-content: space-between; gap: calc(14 * var(--p)); width: 100%; }
+.name > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.name > span + span { flex: none; color: var(--color-text-soft); font-weight: 600; font-size: calc(17 * var(--pu)); }
+.body > div > div > label { width: 100%; }
+.body input:not([type="checkbox"]):not(:global(.mantine-ColorInput-input)), .body textarea { padding-left: calc(21 * var(--p)); font-weight: 700; }
+.body .half input:not([type="checkbox"]):not(:global(.mantine-ColorInput-input)) { padding-left: calc(18 * var(--p)); }
+.body :global(.mantine-ColorInput-input) { padding-left: calc(56 * var(--p)); font-weight: 700; }
+.body :global(.mantine-ColorInput-icon) { width: calc(56 * var(--p)); }
+.body input[type="password"] { font-size: calc(30 * var(--pu)); letter-spacing: 0.16em; }
+/* A yes or no: the words, and the switch at the end of the line. */
+.yes { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--p)); min-height: calc(52 * var(--pu)); font: 700 calc(18 * var(--pu)) / 1.35 var(--font-ui); cursor: pointer; }
+.yes input { position: absolute; opacity: 0; }
+.yes i { flex: none; width: calc(74 * var(--p)); height: calc(42 * var(--p)); box-sizing: border-box; padding: calc(5 * var(--p)); border-radius: calc(21 * var(--p)); background: rgba(var(--jm-over-night), 0.42); transition: background var(--jm-quick) linear; }
+.yes i::before { content: ''; display: block; width: calc(32 * var(--p)); height: 100%; border-radius: 50%; background: var(--jm-main-a); transition: transform var(--jm-quick) var(--jm-ease-move); }
+.yes input:checked + i { background: var(--jm-cat-money); }
+.yes input:checked + i::before { transform: translateX(calc(32 * var(--p))); }
+.yes input:focus-visible + i { outline: max(2px, calc(3 * var(--p))) solid var(--jm-count-ink); outline-offset: calc(3 * var(--p)); }
+.yes input:disabled + i { opacity: 0.5; }
+.bad { display: flex; align-items: center; gap: 0.35em; margin-top: calc(5 * var(--p)); color: var(--color-text); font: 700 calc(17 * var(--pu)) / 1.35 var(--font-ui); }
+.bad svg { width: 1.1em; height: 1.1em; color: var(--jm-cat-health-deep); }
+/* The slider: its value is the large number. */
+.slide { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(20 * var(--p)); margin-bottom: calc(14 * var(--p)); font: 700 calc(18 * var(--pu)) / 1.35 var(--font-ui); }
+.slide b { flex: none; font-family: var(--font-display); font-weight: 800; font-size: calc(48 * var(--p)); line-height: 0.95; text-transform: uppercase; }
+.bar { --solrp-slider: calc(12 * var(--p)); --solrp-thumb: calc(38 * var(--p)); padding: calc(10 * var(--p)) calc(4 * var(--p)); }
+.steps { display: flex; }
+.steps button { display: grid; place-items: center; width: calc(26 * var(--pu)); height: calc(40 * var(--pu)); padding: 0; border: 0; background: none; color: var(--color-text); cursor: pointer; }
+.steps svg { width: calc(20 * var(--pu)); height: calc(20 * var(--pu)); }
+/* What is picked of several. */
+.body :global(.mantine-MultiSelect-values) { min-height: var(--solrp-field-height); margin-left: calc(-8 * var(--p)); gap: calc(8 * var(--p)); }
+.body :global(.mantine-MultiSelect-value) { height: calc(40 * var(--pu)); margin: 0; padding-left: calc(14 * var(--p)); border-radius: calc(9 * var(--p)); font: 700 calc(19 * var(--pu)) / 1 var(--font-ui); letter-spacing: 0; text-transform: none; }
+.body :global(.mantine-MultiSelect-searchInput) { padding-left: calc(8 * var(--p)); }

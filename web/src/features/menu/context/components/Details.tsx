@@ -6,7 +6,7 @@ import s from "../../menu.module.css";
 
 type MetaEntry = { label: string; value?: unknown; progress?: number };
 
-const entries = (metadata: Option["metadata"]): MetaEntry[] => {
+export const factsOf = (metadata: Option["metadata"]): MetaEntry[] => {
   if (!metadata) return [];
   if (Array.isArray(metadata))
     return metadata.map((m: string | MetaEntry) => (typeof m === "string" ? { label: m } : m));
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const Details: React.FC<Props> = ({ option, top, side }) => {
-  const list = entries(option.metadata);
+  const list = factsOf(option.metadata);
   if (option.disabled || (!option.image && list.length === 0)) return null;
 
   return (

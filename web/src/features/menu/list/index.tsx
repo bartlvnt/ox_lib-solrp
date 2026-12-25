@@ -1,5 +1,5 @@
 // SolRP: the list menu as a dark glass card (design/mockups/menuk.html, "Lista menü").
-// The logic and the NUI callbacks are ox_lib's; only the rendering changed.
+// The logic and the NUI callbacks are ox_lib's; only the rendering changed: the card, or in the Játékmenü look the frame of Side.tsx.
 import React, { useEffect, useRef, useState } from "react";
 import { useNuiEvent } from "../../../hooks/useNuiEvent";
 import ListItem from "./ListItem";
@@ -11,6 +11,8 @@ import { Icon } from "../../../solrp/Icon";
 import { useOverflowFade } from "../../../solrp/useOverflowFade";
 import { play } from "../../../solrp/sounds";
 import { useCorner } from "../useCorner";
+import { useStyle } from "../../../solrp/useStyle";
+import { Cap, Side } from "../Side";
 import s from "../menu.module.css";
 
 const POSITION_CLASS: Record<MenuPosition, string> = {
@@ -32,6 +34,8 @@ const ListMenu: React.FC = () => {
   const [checkedStates, setCheckedStates] = useState<Record<number, boolean>>({});
   const listRefs = useRef<Array<HTMLDivElement | null>>([]);
   const firstRenderRef = useRef(false);
+  const lebego = useStyle() === "lebego";
+  const [turn, setTurn] = useState(0);
   const rowsRef = useRef<HTMLDivElement>(null);
   const fade = useOverflowFade(rowsRef, [visible, menu]);
 
@@ -45,6 +49,7 @@ const ListMenu: React.FC = () => {
   };
 
   const moveMenu = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.code === "Enter" && e.repeat) return; // held down since before the menu, or since the last pick
     if (firstRenderRef.current) firstRenderRef.current = false;
     if (e.code.startsWith("Arrow")) play("ui_select");
     else if (e.code === "Enter") play("ui_click");
@@ -152,6 +157,7 @@ const ListMenu: React.FC = () => {
     if (!data.position) data.position = "top-left";
     listRefs.current = [];
     setMenu(data);
+    setTurn((n) => n + 1);
     setVisible(true);
     play("ui_open");
     const arrayIndexes: { [key: number]: number } = {};
@@ -167,10 +173,49 @@ const ListMenu: React.FC = () => {
 
   useCorner(visible && !!menu.position?.endsWith("right"));
 
-  if (!visible) return null;
-
   const current = menu.items[selected];
   const hasValues = Array.isArray(current?.values);
+  const items = menu.items.map((item, index) => (
+    <React.Fragment key={`menu-item-${index}`}>
+      {item.label && (
+        <ListItem
+          index={index}
+          item={item}
+          scrollIndex={indexStates[index]}
+          checked={checkedStates[index]}
+          selected={index === selected}
+          lebego={lebego}
+          ref={listRefs}
+        />
+      )}
+    </React.Fragment>
+  ));
+
+  if (lebego)
+    return (
+      <Side
+        open={visible}
+        side={menu.position?.endsWith("right") ? "right" : "left"}
+        title={menu.title}
+        turn={turn}
+        list
+        close={menu.canClose === false ? undefined : () => closeMenu(false, "Escape")}
+        rows={rowsRef}
+        keys={
+          <>
+            <span><Cap>↑</Cap><Cap>↓</Cap><span>Lépek</span></span>
+            {hasValues && <span><Cap>←</Cap><Cap>→</Cap><span>Átállítom</span></span>}
+            <span><Cap>Enter</Cap><span>{current?.checked !== undefined && !hasValues ? "Kapcsolom" : "Kiválasztom"}</span></span>
+          </>
+        }
+      >
+        <FocusTrap active={visible} focusTrapOptions={{ fallbackFocus: () => rowsRef.current!, allowOutsideClick: true }}>
+          <div onKeyDown={moveMenu}>{items}</div>
+        </FocusTrap>
+      </Side>
+    );
+
+  if (!visible) return null;
 
   return (
     <div className={`${s.card} ${s.list} ${POSITION_CLASS[menu.position ?? "top-left"] ?? s.topLeft}`}>
@@ -178,20 +223,7 @@ const ListMenu: React.FC = () => {
       <div ref={rowsRef} className={s.rows} onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => moveMenu(e)}>
         <FocusTrap active={visible}>
           <div>
-            {menu.items.map((item, index) => (
-              <React.Fragment key={`menu-item-${index}`}>
-                {item.label && (
-                  <ListItem
-                    index={index}
-                    item={item}
-                    scrollIndex={indexStates[index]}
-                    checked={checkedStates[index]}
-                    selected={index === selected}
-                    ref={listRefs}
-                  />
-                )}
-              </React.Fragment>
-            ))}
+            {items}
           </div>
         </FocusTrap>
       </div>

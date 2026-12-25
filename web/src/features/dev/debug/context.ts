@@ -55,3 +55,27 @@ export const debugContextSub = () => {
     },
   ]);
 };
+
+/** docs/uj-feluletek-8/62-helyi-menu.jpg */
+export const debugContextPlan = () => {
+  debugData<ContextMenuProps>([{ action: "showContext", data: { title: "Szerelő\u00adműhely", options: [
+    { title: "Tuning", description: "Teljesítmény és kinézet", icon: "car", menu: "tuning" },
+    { title: "Javítás", description: "Motor és karosszéria", icon: "wrench", arrow: true },
+    { title: "Számla", description: "A melletted állónak", icon: "invoice", arrow: true },
+    { title: "Raktár", description: "12 alkatrész van bent", icon: "box", arrow: true },
+    { title: "Bérek", description: "Csak a tulajdonos éri el", icon: "bank", disabled: true },
+  ] } }]);
+};
+
+/** Thirty long rows, at the left, and a title of many words. */
+export const debugContextLong = () => {
+  debugData<ContextMenuProps>([{ action: "showContext", data: { title: "Büntetések: Maximilian-Alexander Featherstonehaugh", position: "top-left", menu: "elozo", options: Array.from({ length: 30 }, (_, i) => ({
+    title: i % 3 ? `${i + 1}. figyelmeztetés` : `${i + 1}. Szabálytalan parkolás a Los Santos International Freeway lehajtójánál`, description: "12. 24. 18:42, Szentgyörgyi-Kovács Boglárka, a tárgyalás eredménye még nincs rögzítve", readOnly: i % 2 === 0, icon: i % 4 ? undefined : "alert",
+    image: i === 1 ? "nui://nincs/ilyen.png" : undefined,
+  })) } }]);
+};
+
+/** Nothing to press. */
+export const debugContextEmpty = () => {
+  debugData<ContextMenuProps>([{ action: "showContext", data: { title: "Mentőhívások", options: [{ title: "Most nincs hívás", description: "Ha valaki segítséget kér, itt látod.", readOnly: true, icon: "heart" }] } }]);
+};

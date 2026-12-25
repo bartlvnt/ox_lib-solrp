@@ -1,0 +1,72 @@
+/* The context and the list menu in the Játékmenü look (rp-szerver design/DESIGN.md 11.12, docs/uj-feluletek-8.md 62.): no window, a large title and rows with
+ * thin lines at one side of the darkened game. calc(N * var(--jx)) = N px at 1080p. */
+.stage { position: fixed; inset: 0; z-index: 5; color: var(--color-text); font-family: var(--font-ui); font-variant-numeric: normal; pointer-events: none; }
+.right { background: linear-gradient(270deg, rgba(var(--jm-over-night), 0.98) calc(460 * var(--jx)), rgba(var(--jm-over-night), 0.86) calc(650 * var(--jx)), transparent calc(1190 * var(--jx))); }
+.left { background: linear-gradient(90deg, rgba(var(--jm-over-night), 0.98) calc(460 * var(--jx)), rgba(var(--jm-over-night), 0.86) calc(650 * var(--jx)), transparent calc(1190 * var(--jx))); }
+.stage > div { position: absolute; inset: 0; }
+.side { position: absolute; top: 0; bottom: 0; right: calc(56 * var(--jx)); display: flex; flex-direction: column; width: min(calc(560 * var(--jx)), calc(100vw - 112 * var(--jx))); padding: calc(150 * var(--jx)) 0 calc(48 * var(--jx)); box-sizing: border-box; pointer-events: auto; }
+.left .side { right: auto; left: calc(56 * var(--jx)); }
+.top { position: absolute; top: calc(40 * var(--jx)); left: 0; right: 0; display: flex; justify-content: flex-end; gap: calc(30 * var(--jx)); }
+.top button, .keys button { display: inline-flex; align-items: center; gap: calc(12 * var(--jx)); padding: 0; border: 0; background: none; color: inherit; font: 600 calc(20 * var(--jx)) / 1.3 var(--font-ui); cursor: pointer; }
+.top button:first-child:not(:last-child) { margin-right: auto; }
+.top button:hover .cap, .keys button:hover .cap { background: var(--color-text); color: var(--color-ink); }
+.top svg { width: calc(24 * var(--jx)); height: calc(24 * var(--jx)); }
+.cap { flex: none; display: inline-grid; place-items: center; min-width: calc(30 * var(--jx)); height: calc(30 * var(--jx)); box-sizing: border-box; padding: 0 calc(8 * var(--jx)); border-radius: calc(7 * var(--jx)); background: var(--jm-tile-on); box-shadow: var(--jm-key-line); font: 700 calc(20 * var(--jx)) / 1 var(--font-display); }
+.title { flex: none; margin: 0 0 calc(26 * var(--jx)); font-family: var(--font-display); font-weight: 800; font-size: calc(var(--fit, 92) * var(--jx)); line-height: 0.9; text-transform: uppercase; hyphens: manual; }
+
+.rows { flex: 0 1 auto; min-height: 0; margin: 0 calc(-6 * var(--jx)); padding: calc(4 * var(--jx)) calc(6 * var(--jx)); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.rows::-webkit-scrollbar { display: none; }
+/* Only while there is more: the last whole row thins out, and the end of the list can always be scrolled clear of it. */
+.more { -webkit-mask-image: linear-gradient(0deg, transparent, var(--color-ink) calc(64 * var(--jx))); mask-image: linear-gradient(0deg, transparent, var(--color-ink) calc(64 * var(--jx))); }
+.row { position: relative; display: flex; align-items: center; gap: calc(20 * var(--jx)); min-height: calc(92 * var(--jx)); box-sizing: border-box; padding: calc(12 * var(--jx)) calc(24 * var(--jx)); border-radius: calc(19 * var(--jx)); outline: none; cursor: pointer; scroll-margin: calc(6 * var(--jx)); }
+/* The thin line under it goes before and after the white one. */
+.row::after { content: ''; position: absolute; left: calc(12 * var(--jx)); right: calc(12 * var(--jx)); bottom: 0; height: max(1px, calc(1 * var(--jx))); background: var(--jm-line); }
+.list .row { min-height: calc(76 * var(--jx)); cursor: default; }
+.sign { flex: none; display: grid; place-items: center; width: calc(34 * var(--jx)); height: calc(34 * var(--jx)); }
+.sign svg { width: calc(34 * var(--jx)); height: calc(34 * var(--jx)); stroke-width: 2; }
+.sign.picture { width: calc(52 * var(--jx)); height: calc(52 * var(--jx)); margin: calc(-6 * var(--jx)) calc(-9 * var(--jx)); }
+.sign img { width: 100%; height: 100%; object-fit: contain; }
+.body { flex: 1; min-width: 0; }
+.name { font-family: var(--font-display); font-weight: 800; font-size: calc(29 * var(--jx)); line-height: 1.08; text-transform: uppercase; overflow-wrap: anywhere; }
+.sub { margin-top: calc(5 * var(--jx)); color: var(--jm-soft); font-weight: 600; font-size: calc(17 * var(--jx)); line-height: 1.35; overflow-wrap: anywhere; }
+.name :is(p, ol, ul, li), .sub :is(p, ol, ul, li) { margin: 0; padding: 0; list-style-position: inside; }
+.arrow { flex: none; width: calc(22 * var(--jx)); height: calc(22 * var(--jx)); opacity: 0.7; }
+.arrow svg { display: block; width: 100%; height: 100%; stroke-width: 2.2; }
+.meter { height: calc(7 * var(--jx)); margin-top: calc(9 * var(--jx)); overflow: hidden; border-radius: calc(4 * var(--jx)); background: var(--jm-track); }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--color-text); transform-origin: left center; }
+.meter.low i { background: var(--jm-warn); }
+.value { flex: none; display: flex; align-items: center; gap: calc(12 * var(--jx)); max-width: 48%; font-weight: 700; font-size: calc(19 * var(--jx)); line-height: 1.2; text-align: center; }
+.value svg { flex: none; width: calc(20 * var(--jx)); height: calc(20 * var(--jx)); opacity: 0.7; }
+.switch { flex: none; width: calc(66 * var(--jx)); height: calc(36 * var(--jx)); box-sizing: border-box; padding: calc(5 * var(--jx)); border-radius: calc(18 * var(--jx)); background: var(--jm-line-on); }
+.switch i { display: block; width: calc(26 * var(--jx)); height: 100%; border-radius: 50%; background: var(--color-text); transition: transform var(--jm-quick) var(--jm-ease-move); }
+.switch.yes { background: var(--jm-cat-money); }
+.switch.yes i { transform: translateX(calc(30 * var(--jx))); }
+
+/* The chosen one. What cannot be pressed only gets a frame, so that one can walk down a list that is there to be read. */
+.on { background: var(--color-text); color: var(--color-ink); }
+.on::after { opacity: 0; }
+.on .sub { color: inherit; opacity: 0.8; }
+.on .meter { background: var(--color-on-disabled); }
+.on .meter i { background: var(--color-ink); }
+.on .meter.low i { background: var(--jm-cat-food-deep); }
+.on .switch { background: var(--jm-word-dim); background: var(--color-on-disabled); }
+.on .switch.yes { background: var(--jm-ok-deep); }
+.at { box-shadow: inset 0 0 0 max(1.5px, calc(2 * var(--jx))) var(--jm-line-on); }
+.read, .off { cursor: default; }
+.off :is(.name, .sign, .arrow) { opacity: 0.45; }
+
+.keys { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(12 * var(--jx)) calc(28 * var(--jx)); margin-top: auto; padding-top: calc(24 * var(--jx)); font-weight: 600; font-size: calc(18 * var(--jx)); }
+.keys > span { display: inline-flex; align-items: center; gap: calc(6 * var(--jx)); }
+.keys .cap + :not(.cap) { margin-left: calc(6 * var(--jx)); }
+
+/* What there is to know about the chosen row (ox_lib "image" and "metadata"): beside the column, level with it. */
+.facts { position: absolute; right: calc(100% + 22 * var(--jx)); width: calc(330 * var(--jx)); box-sizing: border-box; padding: calc(18 * var(--jx)) calc(22 * var(--jx)); border-radius: calc(19 * var(--jx)); background: var(--jm-plate); box-shadow: var(--jm-plate-shadow); font-size: calc(18 * var(--jx)); line-height: 1.35; pointer-events: none; animation: come var(--jm-in) var(--jm-ease-out) both; }
+.left .facts { right: auto; left: calc(100% + 22 * var(--jx)); }
+@keyframes come { from { opacity: 0; } }
+.facts img { display: block; width: 100%; max-height: calc(260 * var(--jx)); object-fit: contain; border-radius: calc(12 * var(--jx)); }
+.facts img + div { margin-top: calc(14 * var(--jx)); }
+.fact + .fact { margin-top: calc(10 * var(--jx)); padding-top: calc(10 * var(--jx)); border-top: 1px solid var(--jm-line); }
+.fact > div:first-child { display: flex; justify-content: space-between; gap: calc(16 * var(--jx)); }
+.fact span { color: var(--jm-soft); font-weight: 600; }
+.fact b { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+@media (max-aspect-ratio: 3 / 2) { .facts, .left .facts { right: 0; left: 0; width: auto; margin-top: calc(8 * var(--jx)); position: static; order: 1; flex: none; } }

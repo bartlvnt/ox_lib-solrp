@@ -41,6 +41,9 @@ function lib.notify(data)
         data = payload
     })
 
+    -- SolRP: a thing that came or went (`item`, from our ox_inventory): a small plate, without a sound, as it always was.
+    if type(data.item) == 'table' then return end
+
     -- SolRP: the notice's own sound is played by the HUD's page (szn_hud, szn_sound settings): a payout, a warning of its own (`tune`), or the
     -- plain one. A local event; without szn_hud nothing happens.
     TriggerEvent('szn_hud:sound', type(data.tune) == 'string' and data.tune

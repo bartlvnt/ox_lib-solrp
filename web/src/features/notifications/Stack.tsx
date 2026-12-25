@@ -1,6 +1,6 @@
 // The notices in the Játékmenü look (rp-szerver design/DESIGN.md 11.12): the same plate for all of them, a picture or a sign on the left, a number on the
 // right if there is one; only the number and the sign have a color. Top right under the money, the newest on top, four at once, or as many as fit
-// over the weapon and the speed, the others wait their turn.
+// over the weapon and the speed, the others wait their turn. Over them the small plates of the things that came or went (Things.tsx).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +10,7 @@ import { ItemIcon } from "../../solrp/ItemIcon";
 import { noticePicture, TONE_SIGN, type Tone } from "../../solrp/notices";
 import { calm } from "../../solrp/useStyle";
 import { Icon } from "../../solrp/Icon";
+import { THING_MS, Things, withThing, type Thing } from "./Things";
 import s from "./Stack.module.css";
 
 const DEFAULT_MS = 4500;
@@ -22,9 +23,9 @@ const UNDER = 440;
 const GAP = 12;
 
 /** How many of these heights fit between the two; `tight`: not even the first one does as it is, it gets one line of each. */
-function fitting(heights: number[]) {
+function fitting(heights: number[], over: number) {
   const px = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
-  let left = window.innerHeight - (TOP + UNDER) * px;
+  let left = window.innerHeight - (TOP + UNDER) * px - (over ? over + GAP * px : 0);
   const tight = heights.length > 0 && heights[0] > left;
   let count = 0;
   for (const height of heights) {
@@ -76,7 +77,17 @@ export function Stack() {
   const [items, setItems] = useState<Item[]>([]); // in the order they came; the first ones are shown
   const [done] = useState(() => (key: number) => setItems((all) => all.filter((item) => item.key !== key)));
 
+  const [things, setThings] = useState<Thing[]>([]);
+  const thingsBox = useRef<HTMLDivElement>(null);
+  // They go together, a while after the last one.
+  useEffect(() => {
+    if (!things.length) return;
+    const timer = window.setTimeout(() => setThings([]), THING_MS);
+    return () => window.clearTimeout(timer);
+  }, [things]);
+
   useNuiEvent<NotificationProps>("notify", (data) => {
+    if (data.item) return setThings((list) => withThing(list, data.item!));
     if (!data.title && !data.description) return;
     setItems((all) => {
       const at = data.id === undefined ? -1 : all.findIndex((item) => item.id?.toString() === data.id!.toString());
@@ -92,13 +103,13 @@ export function Stack() {
   const [fit, setFit] = useState({ count: SHOWN, tight: false });
   useLayoutEffect(() => {
     const measure = () => {
-      const now = fitting([...(ruler.current?.children ?? [])].map((e) => e.getBoundingClientRect().height));
+      const now = fitting([...(ruler.current?.children ?? [])].map((e) => e.getBoundingClientRect().height), things.length ? thingsBox.current?.offsetHeight ?? 0 : 0);
       setFit((old) => (old.count === now.count && old.tight === now.tight ? old : now));
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [items]);
+  }, [items, things]);
 
   const still = calm();
   return (
@@ -108,6 +119,7 @@ export function Stack() {
           <Notice key={item.key} item={item} />
         ))}
       </div>
+      <div ref={thingsBox} className={s.things}><Things list={things} /></div>
       {/* popLayout: what goes gives up its place at once, so that the ones after it never push the stack down. */}
       <AnimatePresence mode="popLayout">
         {items.slice(0, fit.count).reverse().map((item) => (

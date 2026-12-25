@@ -25,7 +25,9 @@ if (isEnvBrowser()) {
 
   // SolRP: a local game-like picture (web/dev/preview.jpg, copied by scripts/sync-design.mjs),
   // never an image from the internet. Set from JS so the build never bundles it.
-  root!.style.background = 'var(--color-bg) url("/dev/preview.jpg") center / cover no-repeat';
+  // A menu, a form or a workbench opens at a place, not in the middle of the road: our own workshop, a little out of focus.
+  const shop = /[?&]demo=(context|input)/.test(window.location.search);
+  root!.style.background = `${shop ? 'url("/dev/muhely.jpg") center / cover no-repeat, ' : ""}url("/dev/preview.jpg") center / cover no-repeat`;
 }
 
 const root = document.getElementById("root");

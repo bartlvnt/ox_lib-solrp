@@ -43,3 +43,11 @@ export const debugNotificationLong = () => {
   const text = "A járművedet szabálytalan parkolás miatt elszállították. A lefoglalt autók telepén, személyivel és a díj befizetése után veheted át. Ha nem jössz érte egy héten belül, elárverezzük.";
   for (let i = 1; i <= 5; i++) debugData<NotificationProps>([{ action: "notify", data: { title: `Los Santos Rendőrség, ${i}. felszólítás`, description: text, type: "error", value: "-$1 250", duration: 60000 } }], 100 + i * 20);
 };
+
+/** design/targyak/kepernyok/61.jpg: what came and what went; with `many` more than three, and a notice under them. */
+export const debugThings = (many = false) => {
+  const things: NonNullable<NotificationProps["item"]>[] = [{ name: "bandage", label: "Kötszer", count: 1 }, { name: "money", label: "Készpénz", count: 36, out: true }, { name: "bandage", label: "Kötszer", count: 1 }];
+  if (many) things.push({ name: "water", label: "Northmelt víz", count: 3 }, { name: "nincs_kep", label: "Szétszerelt, rozsdás karburátor a régi teherautóból", count: 1 }, { name: "radio", label: "Rádió", count: 1, out: true });
+  things.forEach((item, i) => debugData<NotificationProps>([{ action: "notify", data: { item } }], 200 + i * 30));
+  if (many) debugData<NotificationProps>([{ action: "notify", data: { title: "Elena Vasquez", description: "Szuper, tíz perc és ott vagyok.", icon: "message" } }], 400);
+};

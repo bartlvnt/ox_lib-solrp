@@ -2,6 +2,7 @@ import { TimeInput } from "@mantine/dates";
 import { Control, useController } from "react-hook-form";
 import { ITimeInput } from "../../../../typings/dialog";
 import { FormValues } from "../../InputDialog";
+import { useField } from "../label";
 import LibIcon from "../../../../components/LibIcon";
 
 interface Props {
@@ -16,6 +17,7 @@ const TimeField: React.FC<Props> = (props) => {
     control: props.control,
     rules: { required: props.row.required },
   });
+  const { lebego, label, error } = useField(props.row, controller.fieldState.error);
 
   return (
     <TimeInput
@@ -24,13 +26,14 @@ const TimeField: React.FC<Props> = (props) => {
       ref={controller.field.ref}
       onBlur={controller.field.onBlur}
       onChange={(date) => controller.field.onChange(date ? date.getTime() : null)}
-      label={props.row.label}
+      label={label}
+      error={error}
       description={props.row.description}
       disabled={props.row.disabled}
       format={props.row.format || "24" /* SolRP: 24-hour clock by default */}
-      withAsterisk={props.row.required}
+      withAsterisk={!lebego && props.row.required}
       clearable={props.row.clearable}
-      icon={props.row.icon && <LibIcon fixedWidth icon={props.row.icon} />}
+      icon={!lebego && props.row.icon && <LibIcon fixedWidth icon={props.row.icon} />}
     />
   );
 };

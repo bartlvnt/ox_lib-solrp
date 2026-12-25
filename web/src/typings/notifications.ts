@@ -18,4 +18,6 @@ export interface NotificationProps {
   alignIcon?: "top" | "center";
   /** SolRP: amount on the right, e.g. "+$500". "+" is green, "-" white (red on an error). */
   value?: string;
+  /** SolRP: a thing that came into the pockets or went out of them, instead of all the others: a small plate (Things.tsx). `picture`: the name of its picture. */
+  item?: { name: string; label: string; count: number; out?: boolean; picture?: string };
 }

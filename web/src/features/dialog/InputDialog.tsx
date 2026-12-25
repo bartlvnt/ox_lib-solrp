@@ -1,6 +1,6 @@
 // SolRP: ox_lib's input dialog as the "Párbeszédablak" (design/mockups/menuk.html). The fields
 // keep ox_lib's Mantine components, restyled in the theme (solrp/fields.ts); the form logic
-// and the NUI messages are unchanged.
+// and the NUI messages are unchanged. In the Játékmenü look it is no window: Form.tsx.
 import { Modal } from "@mantine/core";
 import React from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
@@ -13,7 +13,7 @@ import CheckboxField from "./components/fields/checkbox";
 import SelectField from "./components/fields/select";
 import NumberField from "./components/fields/number";
 import SliderField from "./components/fields/slider";
-import { useFieldArray, useForm } from "react-hook-form";
+import { FieldError, useFieldArray, useForm } from "react-hook-form";
 import ColorField from "./components/fields/color";
 import DateField from "./components/fields/date";
 import TextareaField from "./components/fields/textarea";
@@ -21,7 +21,10 @@ import TimeField from "./components/fields/time";
 import dayjs from "dayjs";
 import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
+import { AnimatePresence, motion } from "framer-motion";
 import { play } from "../../solrp/sounds";
+import { useStyle } from "../../solrp/useStyle";
+import { Form, Half, halves } from "./Form";
 import s from "./dialog.module.css";
 
 export type FormValues = {
@@ -30,12 +33,16 @@ export type FormValues = {
   }[];
 };
 
+const Plain: React.FC<{ half?: boolean; children: React.ReactNode }> = ({ children }) => <>{children}</>;
+
 const InputDialog: React.FC = () => {
   const [fields, setFields] = React.useState<InputProps>({
     heading: "",
     rows: [{ type: "input", label: "" }],
   });
   const [visible, setVisible] = React.useState(false);
+  const [asked, setAsked] = React.useState(0); // another form starts anew
+  const lebego = useStyle() === "lebego";
   const { locale } = useLocales();
   const closeTimeout = React.useRef<number | null>(null);
 
@@ -54,6 +61,7 @@ const InputDialog: React.FC = () => {
     fieldForm.remove();
 
     setFields(data);
+    setAsked((n) => n + 1);
     setVisible(true);
     play("ui_open");
     data.rows.forEach((row, index) => {
@@ -72,6 +80,8 @@ const InputDialog: React.FC = () => {
                 : row.default
               : row.checked,
         } || { value: null },
+        // On the paper the last one would scroll into sight; Form.tsx puts the cursor into the first.
+        { shouldFocus: !lebego },
       );
       // Backwards compat with new Select data type
       if (row.type === "select" || row.type === "multi-select") {
@@ -127,6 +137,69 @@ const InputDialog: React.FC = () => {
     }, 200);
   });
 
+  // In the window of the SolRP look the browser itself looks at the length; the paper has its own words for it (Form.tsx noValidate).
+  const lengths = (min?: number, max?: number) => (!lebego ? {} : {
+    minLength: min ? { value: min, message: `Legalább ${min} betű kell.` } : undefined,
+    maxLength: max ? { value: max, message: `Legfeljebb ${max} betű lehet.` } : undefined,
+  });
+  // The same fields in both looks; on the paper two short ones may stand beside each other.
+  const Field = lebego ? Half : Plain;
+  const wrong = form.formState.errors.test as unknown as { value?: FieldError }[] | undefined;
+  const half = halves(fields.rows);
+  const rows = fieldForm.fields.map((item, index) => {
+    const row = fields.rows[index];
+    if (!row) return null; // the ones of the form before, for a moment
+    return (
+      <Field key={item.id} half={half[index]}>
+        {row.type === "input" && (
+          <InputField
+            register={form.register(`test.${index}.value`, { required: row.required, ...lengths(row.min, row.max) })}
+            error={wrong?.[index]?.value}
+            row={row}
+            index={index}
+          />
+        )}
+        {row.type === "checkbox" && (
+          <CheckboxField
+            register={form.register(`test.${index}.value`, { required: row.required })}
+            error={wrong?.[index]?.value}
+            row={row}
+            index={index}
+          />
+        )}
+        {(row.type === "select" || row.type === "multi-select") && (
+          <SelectField row={row} index={index} control={form.control} />
+        )}
+        {row.type === "number" && <NumberField control={form.control} row={row} index={index} />}
+        {row.type === "slider" && <SliderField control={form.control} row={row} index={index} />}
+        {row.type === "color" && <ColorField control={form.control} row={row} index={index} />}
+        {row.type === "time" && <TimeField control={form.control} row={row} index={index} />}
+        {row.type === "date" || row.type === "date-range" ? (
+          <DateField control={form.control} row={row} index={index} />
+        ) : null}
+        {row.type === "textarea" && (
+          <TextareaField
+            register={form.register(`test.${index}.value`, { required: row.required, ...lengths(row.minLength, row.maxLength) })}
+            error={wrong?.[index]?.value}
+            row={row}
+            index={index}
+          />
+        )}
+      </Field>
+    );
+  });
+
+  if (lebego)
+    return (
+      <AnimatePresence>
+        {visible && (
+          <motion.div key={asked} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2 } }} exit={{ opacity: 0, transition: { duration: 0.13 } }}>
+            <Form data={fields} onSend={onSubmit} onCancel={() => handleClose()}>{rows}</Form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+
   return (
     <>
       <Modal
@@ -144,44 +217,7 @@ const InputDialog: React.FC = () => {
         <CardTitle text={fields.heading} className={s.title} />
         <form onSubmit={onSubmit}>
           <div className={s.fields}>
-            {fieldForm.fields.map((item, index) => {
-              const row = fields.rows[index];
-              return (
-                <React.Fragment key={item.id}>
-                  {row.type === "input" && (
-                    <InputField
-                      register={form.register(`test.${index}.value`, { required: row.required })}
-                      row={row}
-                      index={index}
-                    />
-                  )}
-                  {row.type === "checkbox" && (
-                    <CheckboxField
-                      register={form.register(`test.${index}.value`, { required: row.required })}
-                      row={row}
-                      index={index}
-                    />
-                  )}
-                  {(row.type === "select" || row.type === "multi-select") && (
-                    <SelectField row={row} index={index} control={form.control} />
-                  )}
-                  {row.type === "number" && <NumberField control={form.control} row={row} index={index} />}
-                  {row.type === "slider" && <SliderField control={form.control} row={row} index={index} />}
-                  {row.type === "color" && <ColorField control={form.control} row={row} index={index} />}
-                  {row.type === "time" && <TimeField control={form.control} row={row} index={index} />}
-                  {row.type === "date" || row.type === "date-range" ? (
-                    <DateField control={form.control} row={row} index={index} />
-                  ) : null}
-                  {row.type === "textarea" && (
-                    <TextareaField
-                      register={form.register(`test.${index}.value`, { required: row.required })}
-                      row={row}
-                      index={index}
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
+            {rows}
           </div>
           <div className={s.buttons}>
             <button

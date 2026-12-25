@@ -6,6 +6,10 @@ export interface InputProps {
   options?: {
     allowCancel?: boolean;
     size?: "xs" | "sm" | "md" | "lg" | "xl";
+    /** SolRP, only the Játékmenü look shows them: what it is for, the head of the paper, what the main button says. */
+    text?: string;
+    form?: string;
+    confirm?: string;
   };
 }
 

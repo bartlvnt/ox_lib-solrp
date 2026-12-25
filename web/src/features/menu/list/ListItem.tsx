@@ -7,7 +7,9 @@ import type { MenuItem } from "../../../typings";
 import { Icon } from "../../../solrp/Icon";
 import { ItemIcon } from "../../../solrp/ItemIcon";
 import { Meter } from "../Meter";
+import { Bar, signOf } from "../Side";
 import s from "../menu.module.css";
+import l from "../side.module.css";
 
 interface Props {
   item: MenuItem;
@@ -15,6 +17,7 @@ interface Props {
   scrollIndex: number;
   checked: boolean;
   selected: boolean;
+  lebego?: boolean;
 }
 
 const valueAt = (item: MenuItem, index: number) => {
@@ -22,19 +25,34 @@ const valueAt = (item: MenuItem, index: number) => {
   return typeof value === "object" ? value : { label: value ?? "", description: undefined };
 };
 
-const ListItem = forwardRef<Array<HTMLDivElement | null>, Props>(({ item, index, scrollIndex, checked, selected }, ref) => {
+const ListItem = forwardRef<Array<HTMLDivElement | null>, Props>(({ item, index, scrollIndex, checked, selected, lebego }, ref) => {
   const scroll = Array.isArray(item.values) ? valueAt(item, scrollIndex) : undefined;
   const description = scroll?.description || item.description;
 
+  const keep = (element: HTMLDivElement) => {
+    // ox_lib keeps the row elements in this array to focus and scroll them.
+    if (ref && "current" in ref && ref.current) ref.current[index] = element;
+  };
+
+  if (lebego)
+    return (
+      <div tabIndex={index} className={`${l.row} ${selected ? l.on : ""}`} ref={keep}>
+        {item.icon && <span className={signOf(item.icon)}><ItemIcon icon={item.icon} animation={item.iconAnimation} /></span>}
+        <div className={l.body}>
+          <div className={l.name}>{item.label}</div>
+          {selected && description && <div className={l.sub}>{description}</div>}
+          {item.progress !== undefined && <Bar value={item.progress} />}
+        </div>
+        {scroll ? (
+          <span className={l.value}><Icon name="chevron-left" />{scroll.label}<Icon name="chevron-right" /></span>
+        ) : item.checked !== undefined ? (
+          <span className={`${l.switch} ${checked ? l.yes : ""}`} role="checkbox" aria-checked={checked} aria-label={item.label}><i /></span>
+        ) : null}
+      </div>
+    );
+
   return (
-    <div
-      tabIndex={index}
-      className={`${s.row} ${selected ? s.on : ""}`}
-      ref={(element: HTMLDivElement) => {
-        // ox_lib keeps the row elements in this array to focus and scroll them.
-        if (ref && "current" in ref && ref.current) ref.current[index] = element;
-      }}
-    >
+    <div tabIndex={index} className={`${s.row} ${selected ? s.on : ""}`} ref={keep}>
       {item.icon && (
         <span className={s.icon}>
           <ItemIcon icon={item.icon} animation={item.iconAnimation} />

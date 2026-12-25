@@ -16,6 +16,8 @@ window.fetch = () => {};
 window.XMLHttpRequest = window.fetch;
 
 export async function fetchNui<T = any>(eventName: string, data?: any): Promise<T> {
+  // SolRP, browser only: what would go to the game, for the checks (rp-szerver design/tools/premium_check.mjs).
+  if (import.meta.env.DEV) window.dispatchEvent(new CustomEvent("dev:nui", { detail: { event: eventName, data } }));
   const options = {
     method: "post",
     headers: {

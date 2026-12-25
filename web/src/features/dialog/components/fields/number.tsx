@@ -2,6 +2,8 @@ import { NumberInput } from "@mantine/core";
 import { INumber } from "../../../../typings/dialog";
 import { Control, useController } from "react-hook-form";
 import { FormValues } from "../../InputDialog";
+import { limits } from "../limits";
+import { useField } from "../label";
 import LibIcon from "../../../../components/LibIcon";
 
 interface Props {
@@ -15,8 +17,9 @@ const NumberField: React.FC<Props> = (props) => {
     name: `test.${props.index}.value`,
     control: props.control,
     defaultValue: props.row.default,
-    rules: { required: props.row.required, min: props.row.min, max: props.row.max },
+    rules: { required: props.row.required, ...limits(props.row.min, props.row.max) },
   });
+  const { lebego, label, error } = useField(props.row, controller.fieldState.error);
 
   return (
     <NumberInput
@@ -25,7 +28,8 @@ const NumberField: React.FC<Props> = (props) => {
       ref={controller.field.ref}
       onBlur={controller.field.onBlur}
       onChange={controller.field.onChange}
-      label={props.row.label}
+      label={label}
+      error={error}
       description={props.row.description}
       defaultValue={props.row.default}
       min={props.row.min}
@@ -33,8 +37,8 @@ const NumberField: React.FC<Props> = (props) => {
       step={props.row.step}
       precision={props.row.precision}
       disabled={props.row.disabled}
-      icon={props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
-      withAsterisk={props.row.required}
+      icon={!lebego && props.row.icon && <LibIcon icon={props.row.icon} fixedWidth />}
+      withAsterisk={!lebego && props.row.required}
     />
   );
 };

@@ -35,12 +35,24 @@
   white-space: nowrap;
 }
 
-/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a thick dark ring, the zone in white ===== */
-:global([data-theme="lebego"]) .ring { width: calc(318 * var(--jx)); height: calc(318 * var(--jx)); }
-:global([data-theme="lebego"]) .track { stroke: var(--jm-plate); stroke-width: 15.4; }
-:global([data-theme="lebego"]) .zone { stroke: var(--jm-mark); stroke-width: 11; }
-:global([data-theme="lebego"]) .needle { stroke: var(--jm-bg-b); stroke-width: 2.4; }
-:global([data-theme="lebego"]) .key { min-width: calc(84 * var(--jx)); height: calc(84 * var(--jx)); border-radius: calc(24 * var(--jx)); box-shadow: 0 calc(10 * var(--jx)) calc(26 * var(--jx)) rgba(0, 0, 0, 0.35); font-size: calc(52 * var(--jx)); }
-:global([data-theme="lebego"]) .dots { gap: calc(9 * var(--jx)); margin-top: calc(16 * var(--jx)); }
-:global([data-theme="lebego"]) .dot { width: calc(44 * var(--jx)); height: calc(9 * var(--jx)); border-radius: calc(5 * var(--jx)); }
-:global([data-theme="lebego"]) .hint { margin-top: calc(18 * var(--jx)); padding: calc(11 * var(--jx)) calc(20 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); letter-spacing: 0; text-transform: none; }
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): a dark disc, on it the ring, the zone in white with a green middle, a yellow needle ===== */
+/* 393 px for the box of 140: the disc is 344 px wide, the ring 24 px. Its middle is a little over the middle of the screen. All of it (452 px) stays over the
+   progress line, which often runs with it; --w is one px of it, smaller where it would not fit. */
+:global([data-theme="lebego"]) .wrap {
+  --low: calc(160 * var(--jx) + var(--solrp-low-up) * 1.2);
+  --w: min(var(--jx), calc((100vh - var(--low) - 16 * var(--jx)) / 480));
+  top: min(50vh - 296 * var(--w), 100vh - var(--low) - 480 * var(--w));
+  transform: translateX(-50%);
+  color: var(--color-text);
+}
+:global([data-theme="lebego"]) .ring { width: calc(393 * var(--w)); height: calc(393 * var(--w)); }
+.disc { display: none; }
+:global([data-theme="lebego"]) .ring .disc { display: inline; fill: var(--jm-bg-b); fill-opacity: 0.94; filter: drop-shadow(0 calc(10 * var(--w)) calc(18 * var(--w)) rgba(0, 0, 0, 0.7)); }
+:global([data-theme="lebego"]) .track { stroke: var(--jm-track); stroke-width: 8.55; }
+:global([data-theme="lebego"]) .zone { stroke: var(--jm-mark); stroke-width: 8.55; }
+.heart { stroke: var(--jm-ok); stroke-width: 8.55; }
+:global([data-theme="lebego"]) .needle { stroke: var(--jm-warn); stroke-width: 3.2; stroke-linecap: round; }
+:global([data-theme="lebego"]) .key { position: relative; min-width: calc(104 * var(--w)); height: calc(104 * var(--w)); padding: 0 calc(16 * var(--w)); border-radius: calc(24 * var(--w)); box-shadow: 0 calc(7 * var(--w)) 0 var(--color-text-muted); font-size: calc(70 * var(--w)); letter-spacing: 0; }
+.say, .count { display: block; text-align: center; white-space: nowrap; }
+.say { margin-top: calc(6 * var(--w)); font-family: var(--font-display); font-weight: 800; font-size: calc(40 * var(--w)); line-height: 1.08; text-transform: uppercase; }
+.count { margin-top: calc(6 * var(--w)); font-weight: 600; font-size: calc(19 * var(--w)); line-height: 1.35; }

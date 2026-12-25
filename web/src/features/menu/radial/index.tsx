@@ -8,19 +8,27 @@ import type { RadialMenuItem } from "../../../typings";
 import { useLocales } from "../../../providers/LocaleProvider";
 import { ItemIcon } from "../../../solrp/ItemIcon";
 import { Icon } from "../../../solrp/Icon";
-import { radialLabel } from "../../../solrp/radialLabels";
+import { radialIcon, radialLabel } from "../../../solrp/radialLabels";
 import { useStyle } from "../../../solrp/useStyle";
 import { play } from "../../../solrp/sounds";
 import s from "./radial.module.css";
 
-const PAGE_ITEMS = 6;
-
-// Geometry in the 360 x 360 SVG box: a ring, a straight gap between its segments, the hub inside. One for each style.
+// Geometry in the 360 x 360 SVG box: a ring, the gap between its segments (straight: `gap`, or as an angle: `turn`), the hub inside, how far the
+// chosen one stands out, and how many fit on a page. One for each style.
 const SIZE = 360;
 const C = SIZE / 2;
-interface Rings { out: number; in: number; hub: number; gap: number }
-const SOLRP: Rings = { out: 170, in: 74, hub: 64, gap: 4 };
-const JATEKMENU: Rings = { out: 180, in: 82, hub: 68, gap: 2 };
+interface Rings { out: number; in: number; hub: number; gap: number; turn?: number; push: number; items: number }
+const SOLRP: Rings = { out: 170, in: 74, hub: 64, gap: 4, push: 0, items: 6 };
+// 848 px wide at 1080p (radial.module.css): 412, 178, 164 and 12 px there.
+const JATEKMENU: Rings = { out: 174.9, in: 75.6, hub: 69.6, gap: 0, turn: 1.1, push: 5.1, items: 8 };
+
+/** On which page item `index` of `n` is: a page that is not the last gives its last place to "more", so the next one starts one earlier. */
+const pageOf = (index: number, n: number, size: number) =>
+  n <= size ? 1 : Math.min(Math.floor(index / (size - 1)) + 1, Math.ceil((n - size) / (size - 1)) + 1);
+
+/** "Motor, ajtók, lámpa": a line about what is chosen, from the script or from the names in its submenu. */
+const about = (item: RadialMenuItem) =>
+  item.description || item.inside?.map((label, i) => (i ? radialLabel(label).toLocaleLowerCase("hu") : radialLabel(label))).join(", ");
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const point = (r: number, deg: number) => [C + r * Math.cos(rad(deg)), C + r * Math.sin(rad(deg))];
@@ -30,8 +38,8 @@ const point = (r: number, deg: number) => [C + r * Math.cos(rad(deg)), C + r * M
 function segmentGeometry(r: Rings, index: number, count: number) {
   const span = 360 / count;
   const mid = -90 + index * span;
-  const dOut = (Math.asin(r.gap / r.out) * 180) / Math.PI;
-  const dIn = (Math.asin(r.gap / r.in) * 180) / Math.PI;
+  const dOut = r.turn ?? (Math.asin(r.gap / r.out) * 180) / Math.PI;
+  const dIn = r.turn ?? (Math.asin(r.gap / r.in) * 180) / Math.PI;
   const a1 = mid - span / 2 + dOut;
   const a2 = mid + span / 2 - dOut;
   const corners = [point(r.out, a1), point(r.out, a2), point(r.in, mid + span / 2 - dIn), point(r.in, mid - span / 2 + dIn)];
@@ -60,7 +68,9 @@ function segmentPath(r: Rings, index: number, count: number, box?: { x: number; 
 
 const RadialMenu: React.FC = () => {
   const { locale } = useLocales();
-  const r = useStyle() === "lebego" ? JATEKMENU : SOLRP;
+  const lebego = useStyle() === "lebego";
+  const r = lebego ? JATEKMENU : SOLRP;
+  const PAGE_ITEMS = r.items;
   const [hovered, setHovered] = useState<number | null>(null);
   const [visible, setVisible] = useState(false);
   const [menuItems, setMenuItems] = useState<RadialMenuItem[]>([]);
@@ -91,15 +101,14 @@ const RadialMenu: React.FC = () => {
       items[items.length - 1] = { icon: "ellipsis-h", label: locale.ui.more, isMore: true };
     }
     setMenuItems(items);
-  }, [menu.items, menu.page]);
+  }, [menu.items, menu.page, PAGE_ITEMS]);
 
   useNuiEvent("openRadialMenu", async (data: { items: RadialMenuItem[]; sub?: boolean; option?: string } | false) => {
     if (!data) return setVisible(false);
     let initialPage = 1;
     if (data.option) {
-      data.items.findIndex(
-        (item, index) => item.menu == data.option && (initialPage = Math.floor(index / PAGE_ITEMS) + 1),
-      );
+      const index = data.items.findIndex((item) => item.menu == data.option);
+      if (index >= 0) initialPage = pageOf(index, data.items.length, PAGE_ITEMS);
     }
     setMenu({ ...data, page: initialPage });
     if (!data.sub) play("ui_open");
@@ -117,17 +126,32 @@ const RadialMenu: React.FC = () => {
   const canGoBack = menu.page > 1 || !!menu.sub;
   const selected = hovered !== null ? menuItems[hovered] : undefined;
   // The gradient layer covers only the selected segment's box, so it runs across that segment.
-  const selBox = hovered !== null ? segmentGeometry(r, hovered, count).box : undefined;
+  const chosen = { ...r, out: r.out + r.push };
+  const selBox = hovered !== null ? segmentGeometry(chosen, hovered, count).box : undefined;
   const pct = (v: number) => `${(v / SIZE) * 100}%`;
 
+  const close = () => {
+    setVisible(false);
+    fetchNui("radialClose");
+  };
   const onHubClick = async () => {
     if (menu.page > 1) await changePage();
     else if (menu.sub) fetchNui("radialBack");
-    else {
-      setVisible(false);
-      fetchNui("radialClose");
-    }
+    else close();
   };
+
+  // Esc closes it from any page or submenu.
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape" && !e.repeat) close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [visible]);
+
+  const title = selected ? radialLabel(selected.label) : "";
+  const line = selected && lebego ? about(selected) : undefined;
 
   return (
     <div
@@ -142,7 +166,7 @@ const RadialMenu: React.FC = () => {
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`}>
             <defs>
               <clipPath id="solrp-radial-selected" clipPathUnits="objectBoundingBox">
-                {hovered !== null && selBox && <path d={segmentPath(r, hovered, count, selBox)} />}
+                {hovered !== null && selBox && <path d={segmentPath(chosen, hovered, count, selBox)} />}
               </clipPath>
             </defs>
             {menuItems.map((item, index) => (
@@ -188,14 +212,17 @@ const RadialMenu: React.FC = () => {
                 className={`${s.label} ${hovered === index ? s.on : ""}`}
                 style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
               >
-                <ItemIcon icon={item.icon} className={s.icon} />
+                <ItemIcon icon={lebego ? radialIcon(item.icon) : item.icon} className={s.icon} />
                 <span>{radialLabel(item.label)}</span>
               </div>
             );
           })}
           <div className={s.hubText}>
             {selected ? (
-              <span className={s.hubTitle}>{radialLabel(selected.label)}</span>
+              <>
+                <span className={`${s.hubTitle} ${title.length > 14 ? s.long : title.length > 8 ? s.medium : ""}`}>{title}</span>
+                {line && <span className={s.hubLine}>{line}</span>}
+              </>
             ) : (
               <>
                 <Icon name={canGoBack ? "chevron-left" : "close"} className={s.hubIcon} />
@@ -206,11 +233,16 @@ const RadialMenu: React.FC = () => {
         </div>
         <div className={s.hints}>
           <span className={s.hint}>
-            <span className={`key ${s.smallKey}`}>Bal klikk</span>Kiválaszt
+            <span className={`key ${s.smallKey}`}>{lebego ? "Kattintás" : "Bal klikk"}</span>{lebego ? "Kiválasztom" : "Kiválaszt"}
           </span>
           {canGoBack && (
             <span className={s.hint}>
               <span className={`key ${s.smallKey}`}>Jobb klikk</span>Vissza
+            </span>
+          )}
+          {lebego && (
+            <span className={s.hint}>
+              <span className={`key ${s.smallKey}`}>Esc</span>Bezárom
             </span>
           )}
         </div>

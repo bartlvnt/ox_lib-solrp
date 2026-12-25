@@ -1,18 +1,40 @@
-// The notices in the Játékmenü look (rp-szerver design/DESIGN.md 11.12): a picture or a sign on the color of what it means, a title and
-// a line. Top right under the money. The newest is on top and the older ones slide down; four at once; when a fifth comes the oldest leaves early, so that something new is never late.
-import { useEffect, useState } from "react";
+// The notices in the Játékmenü look (rp-szerver design/DESIGN.md 11.12): the same plate for all of them, a picture or a sign on the left, a number on the
+// right if there is one; only the number and the sign have a color. Top right under the money, the newest on top, four at once, or as many as fit
+// over the weapon and the speed, the others wait their turn.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import type { NotificationProps } from "../../typings";
 import { ItemIcon } from "../../solrp/ItemIcon";
-import { noticeLook, TONE_SIGN, type Tone } from "../../solrp/notices";
+import { noticePicture, TONE_SIGN, type Tone } from "../../solrp/notices";
 import { calm } from "../../solrp/useStyle";
 import { Icon } from "../../solrp/Icon";
 import s from "./Stack.module.css";
 
 const DEFAULT_MS = 4500;
 const SHOWN = 4;
+const WAITING = 12; // more than that is a script gone wild: the oldest of those that wait is dropped
+
+/** In px of a 1080p screen (one is 1/16 rem, the interface size is in it): over the notices the money, under them the weapon and the speed of szn_hud. */
+const TOP = 176;
+const UNDER = 440;
+const GAP = 12;
+
+/** How many of these heights fit between the two; `tight`: not even the first one does as it is, it gets one line of each. */
+function fitting(heights: number[]) {
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+  let left = window.innerHeight - (TOP + UNDER) * px;
+  const tight = heights.length > 0 && heights[0] > left;
+  let count = 0;
+  for (const height of heights) {
+    left -= height;
+    if (left < 0) break;
+    count++;
+    left -= GAP * px;
+  }
+  return { count: Math.max(1, count), tight };
+}
 
 interface Item extends NotificationProps {
   key: number;
@@ -23,29 +45,35 @@ interface Item extends NotificationProps {
 let nextKey = 1;
 const toneOf = (type?: string): Tone => (type === "success" || type === "error" || type === "warning" ? type : "info");
 
-function Notice({ item, onDone }: { item: Item; onDone: (key: number) => void }) {
+/** Its time starts when it is seen. */
+function Timed({ item, onDone }: { item: Item; onDone: (key: number) => void }) {
   useEffect(() => {
     const timer = window.setTimeout(() => onDone(item.key), item.duration || DEFAULT_MS);
     return () => window.clearTimeout(timer);
   }, [item.key, item.turn, item.duration, onDone]);
+  return null;
+}
 
-  const { src, kind } = noticeLook(item.icon, item.tone, item.value);
+function Notice({ item }: { item: Item }) {
+  const src = noticePicture(item.icon, item.tone, item.value);
+  const bad = item.tone === "error" || item.tone === "warning";
+  const income = !!item.value?.startsWith("+") && item.value.includes("$");
   return (
-    <div className={`${s.notice} ${s[kind]}`} role={item.tone === "error" ? "alert" : "status"}>
+    <div className={`${s.notice} ${s[item.tone]}`} role={item.tone === "error" ? "alert" : "status"}>
       <span className={s.sign}>
-        {src ? <img src={src} alt="" /> : item.icon ? <ItemIcon icon={item.icon} animation={item.iconAnimation} /> : <Icon name={TONE_SIGN[item.tone]} />}
+        {src ? <img src={src} alt="" /> : item.icon && !bad ? <ItemIcon icon={item.icon} animation={item.iconAnimation} /> : <Icon name={TONE_SIGN[item.tone]} />}
       </span>
       <span className={s.text}>
         {item.title && <b className={s.title}>{item.title}</b>}
         {item.description && <ReactMarkdown className={item.title ? s.line : `${s.line} ${s.alone}`}>{item.description}</ReactMarkdown>}
       </span>
-      {item.value && <b className={`num ${s.value}`}>{item.value}</b>}
+      {item.value && <b className={`${s.value} ${income ? s.income : ""}`}>{item.value}</b>}
     </div>
   );
 }
 
 export function Stack() {
-  const [items, setItems] = useState<Item[]>([]); // in the order they came
+  const [items, setItems] = useState<Item[]>([]); // in the order they came; the first ones are shown
   const [done] = useState(() => (key: number) => setItems((all) => all.filter((item) => item.key !== key)));
 
   useNuiEvent<NotificationProps>("notify", (data) => {
@@ -53,15 +81,36 @@ export function Stack() {
     setItems((all) => {
       const at = data.id === undefined ? -1 : all.findIndex((item) => item.id?.toString() === data.id!.toString());
       if (at >= 0) return all.map((item, i) => (i === at ? { ...data, key: item.key, turn: item.turn + 1, tone: toneOf(data.type) } : item));
-      return [...all, { ...data, key: nextKey++, turn: 0, tone: toneOf(data.type) }].slice(-SHOWN);
+      const next = [...all, { ...data, key: nextKey++, turn: 0, tone: toneOf(data.type) }];
+      if (next.length > SHOWN + WAITING) next.splice(SHOWN, 1);
+      return next;
     });
   });
 
+  // The first ones once more, unseen: how high they really are decides how many are shown.
+  const ruler = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ count: SHOWN, tight: false });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const now = fitting([...(ruler.current?.children ?? [])].map((e) => e.getBoundingClientRect().height));
+      setFit((old) => (old.count === now.count && old.tight === now.tight ? old : now));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [items]);
+
   const still = calm();
   return (
-    <div className={s.stack}>
-      <AnimatePresence>
-        {[...items].reverse().map((item) => (
+    <div className={`${s.stack} ${fit.tight ? s.tight : ""}`}>
+      <div ref={ruler} className={s.ruler} aria-hidden="true">
+        {items.slice(0, SHOWN).map((item) => (
+          <Notice key={item.key} item={item} />
+        ))}
+      </div>
+      {/* popLayout: what goes gives up its place at once, so that the ones after it never push the stack down. */}
+      <AnimatePresence mode="popLayout">
+        {items.slice(0, fit.count).reverse().map((item) => (
           <motion.div
             key={item.key}
             layout={still ? false : "position"}
@@ -70,7 +119,8 @@ export function Stack() {
             exit={{ opacity: 0, x: still ? 0 : 20, transition: { duration: 0.13, ease: [0.5, 0, 0.9, 0.4] } }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Notice item={item} onDone={done} />
+            <Notice item={item} />
+            <Timed item={item} onDone={done} />
           </motion.div>
         ))}
       </AnimatePresence>

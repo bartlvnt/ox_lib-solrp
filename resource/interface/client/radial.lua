@@ -44,6 +44,37 @@ local currentRadial = nil
 ---@type RadialMenuProps?
 local rootRadial = nil
 
+---SolRP: behind the wheel the game itself is blurred, in the Játékmenü look (the page cannot blur it). Taken off before anything is told that the
+---wheel is gone: what opens next may want a blur of its own.
+local blurred = false
+
+local function blur(on)
+    if on == blurred or on and not (GetResourceState('szn_sound') == 'started' and exports.szn_sound:GetStyle() == 'lebego') then return end
+    blurred = on
+
+    if IsScreenblurFadeRunning() then DisableScreenblurFade() end
+    if on then TriggerScreenblurFadeIn(100) else TriggerScreenblurFadeOut(150) end
+end
+
+---SolRP: the first names in the submenu of an item, for the line in the middle of the wheel (the page puts them into Hungarian).
+---@param items RadialItem[]
+local function tellInside(items)
+    for i = 1, #items do
+        local item = items[i]
+        local submenu = item.menu and menus[item.menu]
+        local inside
+
+        for j = 1, submenu and math.min(#submenu.items, 4) or 0 do
+            inside = inside or {}
+            inside[j] = submenu.items[j].label
+        end
+
+        item.inside = inside
+    end
+
+    return items
+end
+
 ---Open a the global radial menu or a registered radial submenu with the given id.
 ---@param id string?
 ---@param option number?
@@ -70,7 +101,7 @@ local function showRadial(id, option)
     SendNUIMessage({
         action = 'openRadialMenu',
         data = {
-            items = radial and radial.items or menuItems,
+            items = tellInside(radial and radial.items or menuItems),
             sub = radial and radial ~= rootRadial or nil,
             option = option
         }
@@ -137,6 +168,7 @@ local function onRadialOpen(id)
     if #items == 0 or IsNuiFocused() or IsPauseMenuActive() then return end
 
     isOpen = true
+    blur(true)
     rootRadial = radial
     table.wipe(menuHistory)
 
@@ -150,6 +182,13 @@ local function onRadialOpen(id)
         DisableControlAction(0, 1, true)
         DisableControlAction(0, 2, true)
         DisableControlAction(0, 142, true)
+        DisableControlAction(2, 199, true)
+        DisableControlAction(2, 200, true)
+        Wait(0)
+    end
+
+    -- SolRP: Esc closes it too; the same key press must not open the pause menu.
+    for _ = 1, 30 do
         DisableControlAction(2, 199, true)
         DisableControlAction(2, 200, true)
         Wait(0)
@@ -180,6 +219,7 @@ function lib.hideRadial()
     })
 
     lib.resetNuiFocus()
+    blur(false)
     table.wipe(menuHistory)
 
     isOpen = false
@@ -336,7 +376,7 @@ RegisterNUICallback('radialBack', function(_, cb)
     SendNUIMessage({
         action = 'openRadialMenu',
         data = {
-            items = menuItems,
+            items = tellInside(menuItems),
             option = lastMenu.option
         }
     })
@@ -348,6 +388,7 @@ RegisterNUICallback('radialClose', function(_, cb)
     if not isOpen then return end
 
     lib.resetNuiFocus()
+    blur(false)
 
     isOpen = false
     currentRadial = nil
@@ -390,6 +431,8 @@ lib.addKeybind({
 })
 
 AddEventHandler('onClientResourceStop', function(resource)
+    if resource == cache.resource then blur(false) end
+
     for i = #menuItems, 1, -1 do
         local item = menuItems[i]
 

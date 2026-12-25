@@ -44,6 +44,17 @@ A narancs–pink átmenet csak a fő gombon van („ezt nyomd meg most”), söt
 
 **2026. 12. 24. óta a Lebegőben a fő gomb fehér** (rp-szerver `design/DESIGN.md` 11.2); a narancs–pink ott az ünnepé és a logóé, ebben a forkban nem jelenik meg. A SolRP-nézet nem változott.
 
+## Új felületek, 14. szakasz (2026. 12. 25., csak Lebegő)
+
+Szabályok: rp-szerver `design/DESIGN.md` 11.12, tervek: `docs/uj-feluletek-7/` és `design/targyak/kepernyok/45.jpg` ugyanott. A fentebb leírt régi Lebegő-kinézetből ezek helyett:
+
+- **Kérdés** (`features/dialog/Ask.tsx`): ablak helyett nagy kérdés középen. Új mező: `picture` (egy tárgy neve; a képe a lapba épített, vagy az `ox_inventory` sajátja). `danger = true`: piros gomb, és az első fél másodpercben se billentyű, se kattintás nem dönt. Nyomva tartott Enter nem számít. Záródás közben nem válaszol, és az `alert.lua` a kései választ eldobja.
+- **Kerek menü:** oldalanként nyolc szelet, a kijelölt kijjebb áll, középen egy sor arról, mi van benne: a pont `description` mezője, vagy az almenü első négy neve (`inside`, a `radial.lua` `tellInside` írja bele). Esc bezár; a `radial.lua` utána 30 képkockáig tiltja a szünet menü gombját, és Lebegőben elmosatja a játékot, amíg a menü nyitva van.
+- **Értesítés** (`Stack.tsx`): egyforma lapkák, négy látszik, vagy amennyi a valódi magasságával a HUD fegyvere és sebessége fölött elfér (`UNDER`), a többi sorban áll, legfeljebb 12. A leírás legfeljebb 3 sor.
+- **Folyamat** (`Line.tsx`): a csík és a kör ugyanaz a vonal lent középen; a helye: `solrp/base.css` `--solrp-low-*`. Ha a gyorssáv kint van (`LocalPlayer.state.hotbar`, a `szn_hud` állítja), fölötte indul (`lift`).
+- **Ügyességi próba:** csak a rajz új. A zöld közép csak dísz, az egész fehér sáv számít.
+- Próbák: `?demo=alert-key`, `alert-danger`, `notify-four`, `work` (próba és folyamat együtt).
+
 ## Fejlesztés böngészőben (Mac)
 
 ```sh

@@ -3,7 +3,7 @@ import { CircleProgressbarProps, ProgressbarProps } from "../../../typings";
 
 // SolRP samples: menuk.html "Motor javítása", interakciok.html "Kerék szerelése".
 export const debugProgressbar = () => {
-  debugData<ProgressbarProps>([{ action: "progress", data: { label: "Motor javítása", duration: 8000, cancel: "X" } }]);
+  debugData<ProgressbarProps>([{ action: "progress", data: { label: "Motort javítasz", duration: 18500, cancel: "X" } }]);
 };
 
 export const debugCircleProgressbar = () => {

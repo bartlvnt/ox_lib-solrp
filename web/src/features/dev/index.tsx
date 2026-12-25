@@ -1,9 +1,9 @@
 import { ActionIcon, Button, Divider, Drawer, Stack, Tooltip } from "@mantine/core";
-import { debugAlert, debugAlertDanger } from "./debug/alert";
+import { debugAlert, debugAlertDanger, debugAlertKey } from "./debug/alert";
 import { debugContext, debugContextSub } from "./debug/context";
 import { debugInput, debugInputAll } from "./debug/input";
 import { debugMenu, debugMenuScrolled } from "./debug/menu";
-import { debugCustomNotification, debugNotificationUpdate } from "./debug/notification";
+import { debugCustomNotification, debugNotificationFour, debugNotificationLong, debugNotificationUpdate } from "./debug/notification";
 import { debugCircleProgressbar, debugCircleProgressbarBottom, debugProgressbar } from "./debug/progress";
 import { debugTextUI, debugTextUIRight } from "./debug/textui";
 import { debugSkillCheck } from "./debug/skillcheck";
@@ -14,6 +14,8 @@ import LibIcon from "../../components/LibIcon";
 // SolRP: ?demo=<name> in the browser preview fires that element's sample data on load.
 const demos: Record<string, () => void> = {
   notify: debugCustomNotification,
+  "notify-four": debugNotificationFour,
+  "notify-long": debugNotificationLong,
   "notify-update": debugNotificationUpdate,
   menu: debugMenu,
   "menu-scrolled": debugMenuScrolled,
@@ -21,12 +23,17 @@ const demos: Record<string, () => void> = {
   "context-sub": debugContextSub,
   alert: debugAlert,
   "alert-danger": debugAlertDanger,
+  "alert-key": debugAlertKey,
   input: debugInput,
   "input-all": debugInputAll,
   progress: debugProgressbar,
   circle: debugCircleProgressbar,
   "circle-bottom": debugCircleProgressbarBottom,
   skillcheck: debugSkillCheck,
+  work: () => {
+    debugProgressbar();
+    debugSkillCheck();
+  },
   textui: debugTextUI,
   "textui-right": debugTextUIRight,
   radial: debugRadial,

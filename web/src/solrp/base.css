@@ -53,6 +53,13 @@
   --solrp-label-tracking: 0;
   --solrp-label-case: none;
   --solrp-drop-bg: var(--jm-bg-a);
+
+  /* The free place at the bottom, between the meters of the HUD and the speed (szn_hud app.module.css .lStage has the same sums): the progress line from
+     740 px at 1080p. The game's map (szn_hud client/gta.lua) ends 30.7 % of the height from the edge of the 16:9 area. Where less than 370 px
+     is left (4:3, the largest size on a small screen) --solrp-low-up lifts it over the meters. */
+  --solrp-low-from: calc(50vw - min(50vw, 88.89vh) + 31vh + 405 * var(--jx));
+  --solrp-low-until: calc(434 * var(--jx));
+  --solrp-low-up: clamp(0px, calc((370 * var(--jx) - (100vw - var(--solrp-low-from) - var(--solrp-low-until))) * 999), 204 * var(--jx));
 }
 
 body {

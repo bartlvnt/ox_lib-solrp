@@ -22,4 +22,12 @@ const HU: Record<string, string> = {
   back: 'Vissza', more: 'Több',
 };
 
+// Font Awesome names the stock wheel and other scripts use -> our line drawing of the same thing (Icon.tsx); the rest stays Font Awesome.
+const DRAWN: Record<string, string> = {
+  car: "auto", "car-side": "auto", wrench: "spanner", invoice: "bill", key: "key", "walkie-talkie": "handset", radio: "handset", "id-card": "id", "address-card": "id", "person-running": "run", "person-walking": "run",
+  user: "person", users: "people", "user-group": "people", gear: "gear", cog: "gear", "magnifying-glass": "search", "screwdriver-wrench": "spanner", "box-open": "box",
+  "file-invoice": "bill", "file-invoice-dollar": "bill", receipt: "bill", "truck-medical": "heart", "kit-medical": "heart", comment: "message",
+};
+export const radialIcon = <T,>(icon: T): T | string => (typeof icon === "string" && DRAWN[icon.replace(/^fa-/, "")]) || icon;
+
 export const radialLabel = (label: string | undefined) => (label ? HU[label.trim().toLowerCase()] ?? label : '');

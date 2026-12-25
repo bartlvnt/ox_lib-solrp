@@ -22,6 +22,12 @@ const difficultyOffsets = {
 const R = 52;
 const CIRCUMFERENCE = 2 * Math.PI * R;
 
+/** "2 megvan a háromból"; before the first one, how many there are. */
+const TIMES = ["", "", "Kétszer", "Háromszor", "Négyszer", "Ötször", "Hatszor", "Hétszer", "Nyolcszor"];
+const OUT_OF = ["", "", "a kettőből", "a háromból", "a négyből", "az ötből", "a hatból", "a hétből", "a nyolcból"];
+const progress = (done: number, all: number) =>
+  !TIMES[all] ? `${done} / ${all}` : done ? `${done} megvan ${OUT_OF[all]}` : `${TIMES[all]} kell eltalálnod`;
+
 const SkillCheck: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const lebego = useStyle() === "lebego";
@@ -92,6 +98,7 @@ const SkillCheck: React.FC = () => {
         <div className={s.wrap}>
           <div className={s.ring}>
             <svg viewBox="0 0 140 140">
+              <circle className={s.disc} cx={70} cy={70} r={61.3} />
               <circle className={s.track} cx={70} cy={70} r={R} />
               {[s.zone].map((cls) => (
                 <circle
@@ -104,6 +111,17 @@ const SkillCheck: React.FC = () => {
                   transform={`rotate(${skillCheck.angle}, 70, 70)`}
                 />
               ))}
+              {/* The middle of the zone, only drawn: the whole white zone counts. */}
+              {lebego && (
+                <circle
+                  className={s.heart}
+                  cx={70}
+                  cy={70}
+                  r={R}
+                  strokeDasharray={`${zoneLength * 0.29} ${CIRCUMFERENCE}`}
+                  transform={`rotate(${skillCheck.angle + skillCheck.difficultyOffset * 0.355}, 70, 70)`}
+                />
+              )}
               <Indicator
                 angle={skillCheck.angle}
                 offset={skillCheck.difficultyOffset}
@@ -118,19 +136,27 @@ const SkillCheck: React.FC = () => {
                 }
                 handleComplete={handleComplete}
                 className={s.needle}
+                line={lebego}
                 skillCheck={skillCheck}
               />
             </svg>
             <span className={`key ${s.key}`}>{skillCheck.key.toUpperCase()}</span>
           </div>
-          {rounds > 1 && (
+          {!lebego && rounds > 1 && (
             <div className={s.dots}>
               {Array.from({ length: rounds }, (_, i) => (
                 <i key={i} className={`${s.dot} ${i < dataIndexRef.current ? s.done : ""}`} />
               ))}
             </div>
           )}
-          <div className={`${s.hint} game-plate`}>{lebego ? "Nyomd meg, amikor a pont a fehér sávba ér" : "Nyomd meg, amikor a jel a fehér sávba ér"}</div>
+          {lebego ? (
+            <div className="game-line">
+              <b className={s.say}>Nyomd meg a fehérben</b>
+              {rounds > 1 && <span className={s.count}>{progress(dataIndexRef.current, rounds)}</span>}
+            </div>
+          ) : (
+            <div className={`${s.hint} game-plate`}>Nyomd meg, amikor a jel a fehér sávba ér</div>
+          )}
         </div>
       )}
     </>

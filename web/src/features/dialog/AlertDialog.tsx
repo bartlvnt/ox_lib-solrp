@@ -4,7 +4,9 @@
 // - `danger: true` marks an irreversible decision: the confirm button is red outlined, with a warning sign,
 //   instead of the gradient (lib.alertDialog forwards unknown fields to the NUI unchanged);
 // - Enter confirms, as the key hint says (Esc cancels, as in stock ox_lib).
+// In the Játékmenü look it is no window at all: Ask.tsx.
 import { Modal } from "@mantine/core";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
@@ -16,10 +18,14 @@ import { CardTitle } from "../../solrp/Title";
 import { modalStyles, modalWidth } from "../../solrp/modal";
 import { Icon } from "../../solrp/Icon";
 import { play } from "../../solrp/sounds";
+import { useStyle } from "../../solrp/useStyle";
+import { Ask } from "./Ask";
 import s from "./dialog.module.css";
 
 const AlertDialog: React.FC = () => {
   const { locale } = useLocales();
+  const lebego = useStyle() === "lebego";
+  const [asked, setAsked] = useState(0); // a new question starts anew
   const [opened, setOpened] = useState(false);
   const [dialogData, setDialogData] = useState<AlertProps>({
     header: "",
@@ -34,6 +40,7 @@ const AlertDialog: React.FC = () => {
 
   useNuiEvent("sendAlert", (data: AlertProps) => {
     setDialogData(data);
+    setAsked((n) => n + 1);
     setOpened(true);
     play("ui_open");
   });
@@ -43,7 +50,7 @@ const AlertDialog: React.FC = () => {
   });
 
   useEffect(() => {
-    if (!opened) return;
+    if (!opened || lebego) return; // Ask.tsx has its own
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Enter" && e.code !== "NumpadEnter") return;
       // Without this, Enter would also click the focused button: two answers for one dialog.
@@ -52,7 +59,18 @@ const AlertDialog: React.FC = () => {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [opened]);
+  }, [opened, lebego]);
+
+  if (lebego)
+    return (
+      <AnimatePresence>
+        {opened && (
+          <motion.div key={asked} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2 } }} exit={{ opacity: 0, transition: { duration: 0.13 } }}>
+            <Ask data={dialogData} onAnswer={closeAlert} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
 
   const confirmClass = dialogData.danger ? s.danger : s.primary;
 

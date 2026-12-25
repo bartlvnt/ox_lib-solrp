@@ -99,19 +99,24 @@
 .hint { display: inline-flex; align-items: center; gap: calc(6 * var(--mpx)); }
 .smallKey { height: calc(21 * var(--mpx)); font-size: calc(13.4 * var(--mpx)); }
 
-/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): solid dark slices, the chosen one white, its name in the middle ===== */
+/* ===== Játékmenü (rp-szerver design/DESIGN.md 11.12): dark slices, the chosen one white and a little further out, in the middle its name and what is in it ===== */
+/* --w: one px of the wheel at 1080p; the whole wheel stops growing where it would not fit on the screen any more. */
+:global([data-theme="lebego"]) .wrapper { --w: min(var(--jx), calc(82vh / 848), calc(92vw / 848)); top: 48.15%; }
 /* A menu in the middle: the whole picture gets evenly darker, as behind the big ones. */
-:global([data-theme="lebego"]) .box { width: calc(744 * var(--jx)); height: calc(744 * var(--jx)); max-width: 80vh; max-height: 80vh; }
+:global([data-theme="lebego"]) .box { width: calc(848 * var(--w)); height: calc(848 * var(--w)); }
 :global([data-theme="lebego"]) .box::before { content: ""; position: absolute; inset: -100vmax; background: var(--shade-alone); pointer-events: none; }
 :global([data-theme="lebego"]) .segment,
-:global([data-theme="lebego"]) .hub { fill: var(--jm-bg-a); stroke: var(--jm-line); }
-:global([data-theme="lebego"]) .label { width: calc(150 * var(--jx)); gap: calc(9 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+:global([data-theme="lebego"]) .hub { fill: var(--jm-plate); stroke: var(--jm-tile-on); }
+:global([data-theme="lebego"]) .label { width: calc(160 * var(--w)); gap: calc(8 * var(--w)); margin-top: calc(-3 * var(--w)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--w)); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--color-text); }
 :global([data-theme="lebego"]) .label.on { color: var(--color-ink); }
-:global([data-theme="lebego"]) .icon { width: calc(40 * var(--jx)); height: calc(40 * var(--jx)); font-size: calc(34 * var(--jx)); }
-:global([data-theme="lebego"]) .hubText { width: calc(236 * var(--jx)); gap: calc(8 * var(--jx)); }
-:global([data-theme="lebego"]) .hubTitle { font-weight: 700; font-size: calc(36 * var(--jx)); line-height: 1.06; letter-spacing: 0.01em; }
-:global([data-theme="lebego"]) .hubIcon { width: calc(40 * var(--jx)); height: calc(40 * var(--jx)); }
-:global([data-theme="lebego"]) .hubSub { font-family: var(--font-ui); font-size: calc(19 * var(--jx)); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--color-text); }
-:global([data-theme="lebego"]) .hints { position: relative; gap: calc(28 * var(--jx)); margin-top: calc(24 * var(--jx)); font-family: var(--font-ui); font-weight: 700; font-size: calc(19 * var(--jx)); letter-spacing: 0; text-transform: none; color: var(--color-text); text-shadow: none; }
-:global([data-theme="lebego"]) .hint { gap: calc(10 * var(--jx)); padding: 0; background: none; }
-:global([data-theme="lebego"]) .smallKey { height: calc(30 * var(--jx)); padding: 0 calc(9 * var(--jx)); border-radius: calc(7 * var(--jx)); background: none; box-shadow: var(--jm-key-line); color: var(--color-text); font: 700 calc(17 * var(--jx)) / 1 var(--font-ui); letter-spacing: 0; text-transform: none; }
+:global([data-theme="lebego"]) .icon { width: calc(48 * var(--w)); height: calc(48 * var(--w)); font-size: calc(36 * var(--w)); stroke-width: 1.8; }
+:global([data-theme="lebego"]) .hubText { width: calc(290 * var(--w)); gap: calc(8 * var(--w)); margin-top: calc(-18 * var(--w)); }
+:global([data-theme="lebego"]) .hubTitle { font-weight: 800; font-size: calc(62 * var(--w)); line-height: 1.05; }
+:global([data-theme="lebego"]) .medium { font-size: calc(44 * var(--w)); }
+:global([data-theme="lebego"]) .long { font-size: calc(34 * var(--w)); }
+:global([data-theme="lebego"]) .hubLine { max-width: calc(165 * var(--w)); font-weight: 600; font-size: calc(18 * var(--w)); line-height: 1.35; color: var(--jm-soft); }
+:global([data-theme="lebego"]) .hubIcon { width: calc(44 * var(--w)); height: calc(44 * var(--w)); }
+:global([data-theme="lebego"]) .hubSub { font-family: var(--font-ui); font-size: calc(19 * var(--w)); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--color-text); }
+:global([data-theme="lebego"]) .hints { position: absolute; left: 50%; top: calc(100% + 54 * var(--w)); width: max-content; transform: translateX(-50%); gap: calc(34 * var(--w)); margin: 0; font-family: var(--font-ui); font-weight: 600; font-size: calc(19 * var(--w)); letter-spacing: 0; text-transform: none; color: var(--color-text); text-shadow: none; }
+:global([data-theme="lebego"]) .hint { gap: calc(8 * var(--w)); padding: 0; background: none; }
+:global([data-theme="lebego"]) .smallKey { min-width: calc(38 * var(--w)); height: calc(30 * var(--w)); padding: 0 calc(5 * var(--w)); border-radius: calc(6 * var(--w)); background: var(--jm-plate); box-shadow: var(--jm-key-line); color: var(--color-text); font: 700 calc(20 * var(--w)) / 1 var(--font-display); letter-spacing: -0.02em; text-transform: none; }

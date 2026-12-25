@@ -6,7 +6,7 @@ export const debugSkillCheck = () => {
   debugData<{ difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] }>([
     {
       action: "startSkillCheck",
-      data: { difficulty: ["easy", "easy", "medium"], inputs: ["E"] },
+      data: { difficulty: ["medium", "medium", "medium"], inputs: ["E"] },
     },
   ]);
 };

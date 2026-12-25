@@ -1,28 +1,28 @@
-// The drawing and the color of a notice (rp-szerver design/DESIGN.md 11.12). The pictures are copied by design/sync-design.mjs.
+// The drawing of a notice (rp-szerver design/DESIGN.md 11.12). The pictures are copied by design/sync-design.mjs.
 import type { IconName } from "./Icon";
 
 const files = import.meta.glob<string>("./design/items/*.webp", { eager: true, import: "default" });
 const picture = (name: string) => files[`./design/items/${name}.webp`];
+/** Where the picture of an item may be, best first: built into the page, or ox_inventory's own (its fxmanifest serves them). */
+export const itemPictures = (name: string) =>
+  /^[\w-]+$/.test(name) ? [picture(name), `nui://ox_inventory/web/images/small/${name}.webp`, `nui://ox_inventory/web/images/${name}.png`].filter((src): src is string => !!src) : [];
 
-export type Kind = "health" | "food" | "tool" | "paper" | "money" | "plain";
-
-// Names scripts use for an icon (ours and Font Awesome's) -> item picture, its kind.
-const PICTURES: Record<string, [string, Kind]> = {
-  bank: ["money", "money"], coins: ["money", "money"], "money-bill": ["money", "money"], "sack-dollar": ["money", "money"], "dollar-sign": ["money", "money"],
-  medkit: ["firstaid", "health"], "truck-medical": ["firstaid", "health"], heart: ["firstaid", "health"], "kit-medical": ["firstaid", "health"],
-  key: ["car_key", "paper"], fuel: ["jerry_can", "food"], "gas-pump": ["jerry_can", "food"],
-  box: ["crate_wood", "food"], "box-open": ["crate_wood", "food"], wrench: ["repairkit", "tool"], "screwdriver-wrench": ["repairkit", "tool"],
-  burger: ["burger", "food"], food: ["burger", "food"], radio: ["radio", "tool"], phone: ["phone", "tool"],
-  invoice: ["invoice", "paper"], "file-invoice": ["invoice", "paper"], shield: ["police_badge", "tool"], "shield-halved": ["police_badge", "tool"], "id-card": ["id_card", "paper"],
+// Names scripts use for an icon (ours and Font Awesome's) -> item picture.
+const PICTURES: Record<string, string> = {
+  bank: "money", coins: "money", "money-bill": "money", "sack-dollar": "money", "dollar-sign": "money",
+  medkit: "firstaid", "truck-medical": "firstaid", heart: "firstaid", "kit-medical": "firstaid",
+  key: "car_key", fuel: "jerry_can", "gas-pump": "jerry_can",
+  box: "crate_wood", "box-open": "crate_wood", wrench: "repairkit", "screwdriver-wrench": "repairkit",
+  burger: "burger", food: "burger", radio: "radio", phone: "phone",
+  invoice: "invoice", "file-invoice": "invoice", shield: "police_badge", "shield-halved": "police_badge", "id-card": "id_card",
 };
 
 export type Tone = "success" | "error" | "warning" | "info";
-/** What it means decides the color first; without a meaning, what it is about. */
-const TONE_KIND: Partial<Record<Tone, Kind>> = { success: "money", error: "health", warning: "food" };
 export const TONE_SIGN: Record<Tone, IconName> = { info: "bell", success: "check", error: "alert", warning: "alert" };
 
-export function noticeLook(icon: unknown, tone: Tone, value?: string): { src?: string; kind: Kind } {
-  const known = typeof icon === "string" ? PICTURES[icon] : undefined;
-  const [name, kind] = known ?? (value?.includes("$") ? PICTURES.bank : []);
-  return { src: name && picture(name), kind: TONE_KIND[tone] ?? kind ?? "plain" };
+/** The picture of what it is about. A warning and an error always have the triangle instead: that is what they are about. */
+export function noticePicture(icon: unknown, tone: Tone, value?: string): string | undefined {
+  if (tone === "error" || tone === "warning") return undefined;
+  const name = (typeof icon === "string" && PICTURES[icon]) || (value?.includes("$") ? "money" : undefined);
+  return name && picture(name);
 }

@@ -258,7 +258,8 @@ function lib.progressBar(data)
             data = {
                 label = data.label,
                 duration = data.duration,
-                cancel = cancelKey(data)
+                cancel = cancelKey(data),
+                lift = playerState.hotbar or nil -- SolRP: the hotbar is where the line would be (szn_hud client/hotbar.lua)
             }
         })
     end
@@ -276,7 +277,8 @@ function lib.progressCircle(data)
                 duration = data.duration,
                 position = data.position,
                 label = data.label,
-                cancel = cancelKey(data)
+                cancel = cancelKey(data),
+                lift = playerState.hotbar or nil -- SolRP: the hotbar is where the line would be (szn_hud client/hotbar.lua)
             }
         })
     end

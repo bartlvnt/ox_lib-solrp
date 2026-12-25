@@ -9,6 +9,8 @@ export interface AlertProps {
     cancel?: string;
     confirm?: string;
   };
-  /** SolRP: an irreversible decision; the confirm button is red outlined. */
+  /** SolRP: an irreversible decision; the confirm button is red, and in the Játékmenü look it cannot be pressed in the first half second. */
   danger?: boolean;
+  /** SolRP: an item (ox_inventory's name) whose picture stands over the question, in the Játékmenü look. */
+  picture?: string;
 }

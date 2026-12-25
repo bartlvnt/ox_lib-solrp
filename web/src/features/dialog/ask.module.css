@@ -1,0 +1,56 @@
+/* calc(N * var(--jx)) = N px at 1080p. Nothing is behind the words but the darkened game. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 200; /* the same as Mantine's windows */
+  display: flex;
+  overflow-y: auto;
+  background: var(--jm-veil-dark);
+  color: var(--color-text);
+}
+.ask { display: flex; flex-direction: column; align-items: center; width: min(calc(1200 * var(--jx)), 92vw); margin: auto; padding: calc(70 * var(--jx)) 0 calc(40 * var(--jx)); text-align: center; }
+.picture { height: calc(183 * var(--jx)); max-width: calc(320 * var(--jx)); margin-bottom: calc(18 * var(--jx)); object-fit: contain; transform: rotate(-10deg); filter: drop-shadow(0 calc(24 * var(--jx)) calc(24 * var(--jx)) rgba(0, 0, 0, 0.8)); }
+.title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: calc(104 * var(--jx)); line-height: 1.04; text-transform: uppercase; overflow-wrap: anywhere; }
+.medium { font-size: calc(76 * var(--jx)); }
+.small { font-size: calc(54 * var(--jx)); }
+.text { max-width: min(calc(700 * var(--jx)), 92vw); margin-top: calc(14 * var(--jx)); font-weight: 500; font-variant-numeric: normal; font-size: calc(23 * var(--jx)); line-height: 1.5; overflow-wrap: anywhere; }
+.text > :first-child { margin-top: 0; }
+.text > :last-child { margin-bottom: 0; }
+.text p { margin: 0 0 calc(12 * var(--jx)); }
+.text strong { font-weight: 800; }
+.text img { max-width: 100%; border-radius: calc(16 * var(--jx)); }
+.text ul, .text ol { text-align: left; }
+.text table { width: calc(480 * var(--jx)); max-width: 100%; margin: calc(14 * var(--jx)) auto 0; border-collapse: collapse; font-size: calc(21 * var(--jx)); }
+.text th, .text td { padding: calc(9 * var(--jx)) 0; border-bottom: 1px solid var(--jm-line); text-align: left; }
+.text th { color: var(--jm-soft); font-weight: 600; }
+.text th:last-child:not(:first-child), .text td:last-child:not(:first-child) { text-align: right; }
+
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--jx)); margin-top: calc(41 * var(--jx)); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(18 * var(--jx));
+  min-height: calc(88 * var(--jx));
+  padding: calc(8 * var(--jx)) calc(20 * var(--jx)) calc(8 * var(--jx)) calc(26 * var(--jx));
+  border: 0;
+  border-radius: calc(16 * var(--jx));
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(26 * var(--jx));
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform var(--jm-press) var(--jm-ease-out), opacity var(--jm-quick) linear;
+}
+.button:active { transform: scale(0.97); }
+.button:hover { opacity: 0.9; }
+.button:focus-visible { outline: max(2px, calc(3 * var(--jx))) solid var(--color-text); outline-offset: calc(4 * var(--jx)); }
+.main, .danger { padding: calc(8 * var(--jx)) calc(22 * var(--jx)) calc(8 * var(--jx)) calc(32 * var(--jx)); font-size: calc(38 * var(--jx)); }
+.main { background: linear-gradient(90deg, var(--jm-main-a), var(--jm-main-b)); color: var(--jm-on-main); }
+.danger { background: var(--jm-red); color: var(--jm-on-red); }
+.button.wait { opacity: 0.5; cursor: default; transform: none; }
+.other { background: var(--jm-plate); box-shadow: var(--jm-key-line); }
+.button svg { width: calc(32 * var(--jx)); height: calc(32 * var(--jx)); margin-right: calc(-4 * var(--jx)); }
+.cap { flex: none; display: grid; place-items: center; min-width: calc(40 * var(--jx)); height: calc(30 * var(--jx)); box-sizing: border-box; padding: 0 calc(8 * var(--jx)); border-radius: calc(6 * var(--jx)); background: var(--jm-tile-on); box-shadow: var(--jm-key-line); font-weight: 700; font-size: calc(20 * var(--jx)); line-height: 1; }
+.main .cap, .danger .cap { height: calc(34 * var(--jx)); background: var(--jm-on-main); box-shadow: none; color: var(--color-text); font-size: calc(21 * var(--jx)); }

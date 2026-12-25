@@ -2,7 +2,7 @@
 // a thin white ring with the percent inside and the label beside it, on a small plate.
 // `position` keeps ox_lib's meaning: "middle" (below the crosshair) or "bottom".
 // As in stock ox_lib, the ring's animation end closes it and the fade-out end tells Lua
-// "progressComplete". `cancel`: the key that stops it (SolRP addition of progress.lua), shown in the Játékmenü look.
+// "progressComplete". `cancel`: the key that stops it (SolRP addition of progress.lua), shown in the Játékmenü look (Line.tsx).
 import React from "react";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { fetchNui } from "../../utils/fetchNui";
@@ -10,7 +10,7 @@ import ScaleFade from "../../transitions/ScaleFade";
 import type { CircleProgressbarProps } from "../../typings";
 import { useProgressPercent } from "../../solrp/useProgressPercent";
 import { useStyle } from "../../solrp/useStyle";
-import { CancelHint } from "./CancelHint";
+import { Line } from "./Line";
 import s from "./progress.module.css";
 
 const CircleProgressbar: React.FC = () => {
@@ -20,9 +20,9 @@ const CircleProgressbar: React.FC = () => {
   const [label, setLabel] = React.useState("");
   const [runId, setRunId] = React.useState(0);
   const [cancel, setCancel] = React.useState<string | undefined>();
-  const percent = useProgressPercent(duration, visible, runId);
-  // The Játékmenü says how much is left, not how much is done.
-  const seconds = useStyle() === "lebego" ? Math.ceil((duration * (1 - percent / 100)) / 1000) : null;
+  const [lift, setLift] = React.useState(false);
+  const lebego = useStyle() === "lebego";
+  const percent = useProgressPercent(duration, visible && !lebego, runId);
 
   useNuiEvent("progressCancel", () => setVisible(false));
 
@@ -32,13 +32,17 @@ const CircleProgressbar: React.FC = () => {
     setLabel(data.label || "");
     setDuration(data.duration);
     setCancel(data.cancel);
+    setLift(!!data.lift);
     setPosition(data.position || "middle");
     setRunId((id) => id + 1);
   });
 
+  const over = () => fetchNui("progressComplete");
+  if (lebego) return <Line {...{ visible, label, duration, runId, cancel, lift }} onEnd={() => setVisible(false)} onGone={over} />;
+
   return (
     <div className={`${s.circleWrap} ${position === "bottom" ? s.bottom : s.middle}`}>
-      <ScaleFade visible={visible} onExitComplete={() => fetchNui("progressComplete")}>
+      <ScaleFade visible={visible} onExitComplete={over}>
         <div className={`${s.group} game-plate`}>
           <div className={s.head} style={{ alignItems: "center", gap: "calc(16 * var(--mpx))" }}>
             {label && <span className={`${s.title} ${s.circleTitle}`}>{label}</span>}
@@ -57,13 +61,12 @@ const CircleProgressbar: React.FC = () => {
                 />
               </svg>
               <span className={`${s.pct} ${s.ringPct}`}>
-                {seconds ?? percent}
-                <small>{seconds === null ? "%" : " mp"}</small>
+                {percent}
+                <small>%</small>
               </span>
             </div>
           </div>
         </div>
-        <CancelHint button={cancel} />
       </ScaleFade>
     </div>
   );

@@ -7,12 +7,14 @@ interface Props {
   multiplier: number;
   skillCheck: SkillCheckProps;
   className: string;
+  /** The Játékmenü look: a short line across the ring instead of the dot. */
+  line?: boolean;
   handleComplete: (success: boolean) => void;
 }
 
 const BASE_DURATION_MS = 2000;
 
-const Indicator: React.FC<Props> = ({ angle, offset, multiplier, handleComplete, skillCheck, className }) => {
+const Indicator: React.FC<Props> = ({ angle, offset, multiplier, handleComplete, skillCheck, className, line }) => {
   const [indicatorAngle, setIndicatorAngle] = useState(-90);
   const [keyPressed, setKeyPressed] = useState<false | string>(false);
 
@@ -110,6 +112,7 @@ const Indicator: React.FC<Props> = ({ angle, offset, multiplier, handleComplete,
   }, [keyPressed, angle, offset, indicatorAngle, skillCheck, keyHandler, handleComplete]);
 
   // SolRP: the needle is a dot on the ring (center 70, 70, radius 52), rotated to the angle.
+  if (line) return <path transform={`rotate(${indicatorAngle}, 70, 70)`} d="M112 70H132.7" className={className} />;
   return <circle transform={`rotate(${indicatorAngle}, 70, 70)`} cx={122} cy={70} r={6} className={className} />;
 };
 

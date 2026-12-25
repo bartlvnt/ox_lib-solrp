@@ -3,7 +3,7 @@ import { debugData } from "../../../utils/debugData";
 
 // SolRP: Hungarian sample notifications. They arrive one after another to show the queue.
 const samples: NotificationProps[] = [
-  { title: "LS Központi Bank", description: "Megérkezett a fizetésed", type: "success", icon: "bank", value: "+$500" },
+  { title: "Ironleaf", description: "Megérkezett a fizetésed", type: "success", icon: "bank", value: "+$500" },
   { title: "Szerelőműhely", description: "A jármű javítása elkészült" },
   { title: "Bírság", description: "Gyorshajtásért megbírságoltak", type: "error", value: "-$250" },
   { title: "Üzemanyag", description: "Kevés a benzin, **12%** maradt", type: "warning" },
@@ -23,4 +23,23 @@ export const debugCustomNotification = () => {
 export const debugNotificationUpdate = () => {
   debugData<NotificationProps>([{ action: "notify", data: { id: "fuel", title: "Tankolás", description: "Eddig 10 liter" } }], 200);
   debugData<NotificationProps>([{ action: "notify", data: { id: "fuel", title: "Tankolás", description: "Kész: 42 liter", type: "success", value: "-$84" } }], 1500);
+};
+
+/** design/targyak/kepernyok/45.jpg, and two more that wait. */
+export const debugNotificationFour = () => {
+  const four: NotificationProps[] = [
+    { title: "Várakozó 2", description: "Ez a hatodik" },
+    { title: "Várakozó 1", description: "Ez az ötödik" },
+    { title: "Fizetés", description: "Crankjaw műhely", type: "success", icon: "bank", value: "+$500" },
+    { title: "Kevés a benzin", description: "Még nagyjából 20 kilométer", type: "warning", icon: "gas-pump", value: "12%" },
+    { title: "Elsősegélyt kaptál", description: "Már 5 van nálad", icon: "medkit" },
+    { title: "Elena Vasquez", description: "Szuper, tíz perc és ott vagyok.", icon: "message" },
+  ];
+  four.reverse().forEach((data, i) => debugData<NotificationProps>([{ action: "notify", data }], 100 + i * 20));
+};
+
+/** Long words: more than three lines are cut, and the stack still ends over the speed. */
+export const debugNotificationLong = () => {
+  const text = "A járművedet szabálytalan parkolás miatt elszállították. A lefoglalt autók telepén, személyivel és a díj befizetése után veheted át. Ha nem jössz érte egy héten belül, elárverezzük.";
+  for (let i = 1; i <= 5; i++) debugData<NotificationProps>([{ action: "notify", data: { title: `Los Santos Rendőrség, ${i}. felszólítás`, description: text, type: "error", value: "-$1 250", duration: 60000 } }], 100 + i * 20);
 };

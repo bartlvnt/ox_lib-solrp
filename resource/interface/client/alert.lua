@@ -61,9 +61,12 @@ end
 
 RegisterNUICallback('closeAlert', function(data, cb)
     cb(1)
-    lib.resetNuiFocus()
 
-    local promise = alert --[[@as promise]]
+    -- SolRP: already closed (timeout, closeAlertDialog) while the answer was on its way: the focus may be somebody else's by now.
+    local promise = alert
+    if not promise then return end
+
+    lib.resetNuiFocus()
     alert = nil
 
     promise:resolve(data)

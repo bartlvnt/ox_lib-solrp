@@ -16,7 +16,7 @@ debugData([
       // SolRP: the browser preview uses ox_lib's locales/hu.json (in game: setr ox:locale "hu").
       language: "Magyar",
       ui: {
-        cancel: "Mégse",
+        cancel: "Mégsem",
         close: "Bezárás",
         confirm: "Megerősít",
         more: "Tovább...",
